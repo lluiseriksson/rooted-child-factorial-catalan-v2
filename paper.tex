@@ -1,0 +1,738 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[left=1.10in,right=0.95in,top=0.95in,bottom=0.95in]{geometry}
+\emergencystretch=2.5em
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{microtype}
+\hyphenation{Rooted-Tree Ordered-Rooted-Tree}
+\usepackage[colorlinks=true,linkcolor=blue!65!black,citecolor=teal!70!black,urlcolor=blue!65!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\ST}{\mathrm{ST}}
+\newcommand{\OrdST}{\mathrm{OrdST}}
+\newcommand{\ch}{\mathrm{ch}}
+\newcommand{\lev}{\mathrm{level}}
+\newcommand{\outdeg}{\mathrm{outdeg}}
+\newcommand{\childrenOf}{\mathrm{childrenOf}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+
+\lstdefinelanguage{Lean4}{
+  keywords={def, theorem, lemma, structure, inductive, where, match, with, if, then, else, by, fun, let, in, mutual, end, namespace, open, import},
+  sensitive=true,
+  comment=[l]{--},
+  morecomment=[s]{/-}{-/},
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\bfseries\color{blue!65!black},
+  commentstyle=\itshape\color{gray!75!black},
+  breaklines=true,
+  columns=fullflexible,
+  frame=single,
+  rulecolor=\color{gray!35},
+  backgroundcolor=\color{gray!4}
+}
+
+\title{\textbf{Refined Child-Factorial Bijections, Exact Child-Vector Rigidity, and Multivariate Tree-Expansion Identities over Spanning Trees and Forests of the Complete Graph}}
+
+\author{Lluis Eriksson\\[4pt]
+\small Independent Researcher, \"Ostersund, Sweden\\
+\small \href{mailto:editor@airr.science}{editor@airr.science}}
+
+\date{December 8, 2026 \quad(\texttt{ARR-2026-70YEZS0RW882CVNM}, Version 2)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $K_{n+1}$ be the complete graph on $V_n = \{0,1,\dots,n\}$ for any integer $n \ge 0$, and for a spanning tree $T \in \ST(K_{n+1})$ rooted at $0$, let $c_T(v)$ denote the number of children of vertex $v$. Version~1 of this record proved the single scalar identity $\sum_{T \in \ST(K_{n+1})} \prod_{v=0}^n c_T(v)! = n!\, C_n$ via a proof sketch backed by an external Mathlib snapshot and an external upstream repository. This completely self-contained Version~2 resolves every mathematical, expositional, and verification gap of Version~1, eliminates all external Mathlib and repository dependencies, and develops a unified bijective and algebraic theory of child-factorial weights over spanning trees and $k$-rooted spanning forests of the complete graph.
+
+Our main contributions are fivefold. First, we establish for all $n \ge 0$ a complete, gap-free \emph{degree-profile-preserving bijection} $\Phi : \OrdST(K_{n+1}) \xrightarrow{\sim} \mathcal{L}_n$ between ordered rooted spanning trees and root-$0$ vertex-labeled plane trees, proving the exact depth bound $\lev_T(v) \le n$ via the Pigeonhole Principle, the depth-free breadth-first level-clash uniqueness lemma, explicit left and right inverses $\Psi \circ \Phi = \mathrm{id}$ and $\Phi \circ \Psi = \mathrm{id}$, and exact preservation $\outdeg(\Phi(T,L), v) = c_T(v)$ at every vertex. Second, we prove an \emph{Exact Child-Vector Rigidity Law}: for every $n \ge 1$ and every weak composition $\mathbf{c} = (c_0,\dots,c_n)$ of $n$, multiplying the Prüfer tree count $N_{\ST}(\mathbf{c}) = \frac{c_0}{n}\binom{n}{c_0,\dots,c_n}$ by $\prod_{v=0}^n c_v!$ cancels every multinomial denominator identically, yielding $W(\mathbf{c}) = (n-1)!\, c_0$, independent of $(c_1,\dots,c_n)$. Third, summing $W(\mathbf{c})$ over slices yields immediate closed-form derivations of the exact \emph{root-degree Catalan ballot triangle} $\sum_{c_T(0)=r} \prod_v c_T(v)! = n!\, B(n,r)$, the exact \emph{leaf-count Narayana refinement} $\sum_{\ell(T)=k} \prod_v c_T(v)! = n!\, N(n,k)$, and the exact \emph{$k$-rooted spanning forest ballot law} $\sum_{F \in \mathcal{F}_{n,k}} \prod_v c_F(v)! = n!\, C_n^{(k)}$ on $K_{n+k}$ with $C_n^{(k)} = \frac{k}{n+k}\binom{2n+k-1}{n}$. Fourth, solving the multivariate problem left open in Version~1, we establish the \emph{Master Multivariate Child-Weight Theorem} $\sum_T \prod_v c_T(v)!\, w_{c_T(v)} = n!\, P_n(\mathbf{w}) = \sum_{\mathbf{m}} \frac{(n!)^2}{\prod_d m_d!}\prod_d w_d^{m_d}$, unifying Catalan ($w_d=1$), Motzkin ($w_0=w_1=w_2=1$), Large Schr\"oder ($w_0=1, w_{d\ge 1}=2$), $m$-ary Fuss--Catalan ($w_0=w_m=1$), and unweighted Cayley trees ($w_d = 1/d!$) within a single four-tier second-Ursell growth hierarchy $U_n^{\mathrm{Cayley}} \le M_n \le C_n \le S_n$. Fifth, we provide a standalone zero-Mathlib Lean~4.36.0 formalization (48 audited declarations, \texttt{-DwarningAsError=true}, 0 \texttt{sorry}, 0 warnings, 0 \texttt{native\_decide}, axioms strictly within \texttt{[propext, Classical.choice, Quot.sound]}, including 11 in-kernel computational cross-checks) and an AST-audited zero-float exact rational Python/SymPy verification suite (5 suites, 7/7 \texttt{pytest -W error}) in a public MIT repository.
+\end{abstract}
+
+
+\section{Introduction, Classical Context, and Revision Scope}
+
+Weighted sums over spanning trees of the complete graph $K_{n+1}$ sit at the crossroads of enumerative combinatorics and mathematical physics. On the combinatorial side, Cayley's enumeration $|\ST(K_{n+1})| = (n+1)^{n-1}$ \cite{Cayley1889}, Moon's degree-constrained spanning-tree counts \cite{Moon1970}, Raney's cyclic-shift lemma \cite{Raney1960}, and the correspondence between ordered trees, Dyck paths, and Catalan, Narayana, Motzkin, Schr\"oder, and Fuss--Catalan families \cite{Kreweras1972,StanleyEC2,StanleyCatalan,FlajoletSedgewick2009} form a classical core. On the analytic side, Penrose's tree-graph identity \cite{Penrose1967} and Koteck\'y--Preiss cluster expansions \cite{KoteckyPreiss1986} bound connected Ursell coefficients by sums over rooted spanning trees; subsequent tree-graph refinements by Abdesselam--Rivasseau \cite{AbdesselamRivasseau1995} and Fern\'andez--Procacci \cite{FernandezProcacci2007} control convergence radii through exact tree-weight majorants.
+
+\subsection{Historical Motivation and Strict Scope Boundary}
+In the author's earlier audit-first programme on four-dimensional $\mathrm{SU}(N)$ Yang--Mills lattice cluster expansions \cite{ErikssonMasterMap,ErikssonKPBound,ErikssonAuditExp}, the exact normalization constant of a factorially weighted spanning-tree sum took the form
+\begin{equation}\label{eq:headline-norm}
+U_n \;=\; \frac{n+1}{(n+1)!} \sum_{T \in \ST(K_{n+1})} \prod_{v=0}^{n} c_T(v)! \;=\; C_n \;=\; \frac{1}{n+1}\binom{2n}{n},
+\end{equation}
+and the related companion study \cite{ErikssonTreeMajorants} employs the scalar Catalan identity~\eqref{eq:headline-norm} as one auxiliary lemma inside an analysis of polymer expansions with excluded regions (holes) on $(\ZZ/L\ZZ)^d$ (proving forced-hole fiber bounds, two-rate leaf peeling, Steiner superadditivity, and critical-boundary Catalan ceilings). \emph{The present Version~2 makes no claim about Yang--Mills theory or polymer models with holes:} it is a completely self-contained work in enumerative combinatorics and formal verification, focused on the general bijective, child-vector, $k$-forest, and multivariate child-weight structure of spanning trees of $K_{n+1}$ and $K_{n+k}$.
+
+\subsection{Honest Positioning Against Classical Literature}
+Version~1 of this manuscript remarked that no prior published bijective treatment of~\eqref{eq:headline-norm} was known to the author. That phrasing overstated mathematical novelty and is explicitly retracted here. Identifying a rooted spanning tree equipped with linear orderings of every child set with a vertex-labeled plane tree is classical in the theory of species and symbolic combinatorics \cite{StanleyEC2,StanleyCatalan,FlajoletSedgewick2009}, and the scalar identity~\eqref{eq:headline-norm} follows in two lines from the exponential generating function (EGF) of root-$0$ labeled plane trees: letting $P(z) = \sum_{n \ge 0} \frac{|\mathcal{L}_n|}{n!} z^{n+1}$ be the shifted EGF, removing the root $0$ yields an ordered sequence of vertex-labeled plane subtrees whose labels partition $\{1,\dots,n\}$, giving the functional equation
+\[
+P(z) \;=\; \frac{z}{1 - P(z)} \quad \Longrightarrow \quad P(z) \;=\; \frac{1 - \sqrt{1 - 4z}}{2} \;=\; \sum_{n \ge 0} C_n\, z^{n+1},
+\]
+whence $|\mathcal{L}_n| = n!\, C_n$ immediately.
+
+What \emph{is} substantively valuable—and forms the genuine contribution of this Version~2—is the unified synthesis and machine-verified formalization of five structural layers beyond the two-line EGF derivation:
+\begin{enumerate}
+  \item \textbf{Exact Child-Vector Rigidity (Theorem~\ref{thm:rigidity}):} Passing from global sums to a fixed vertex-by-vertex child-count vector $\mathbf{c} = (c_0,\dots,c_n)$, the child-factorial weight $\prod_{v=0}^n c_v!$ cancels every multinomial denominator in Moon's Prüfer formula $N_{\ST}(\mathbf{c}) = \frac{c_0}{n}\binom{n}{c_0,\dots,c_n}$, leaving the remarkably simple invariant $W(\mathbf{c}) = (n-1)!\, c_0$ independent of $(c_1,\dots,c_n)$.
+  \item \textbf{Unified Refinements and $k$-Rooted Forests (Theorems~\ref{thm:ballot}, \ref{thm:narayana}, \ref{thm:kforest}):} Integrating $W(\mathbf{c})$ over constant-$c_0$ slices, constant-leaf-count slices, and $k$-rooted spanning forests $\mathcal{F}_{n,k}$ on $K_{n+k}$ yields the exact Catalan ballot triangle $n!\, B(n,r)$, the Narayana refinement $n!\, N(n,k)$, and the $k$-fold ballot convolution $n!\, C_n^{(k)}$ via one elementary symmetry principle (average value of a coordinate over weak or positive compositions).
+  \item \textbf{Master Multivariate Child-Weight Theorem and Four-Tier Ursell Hierarchy (Theorem~\ref{thm:multivariate} and Corollary~\ref{cor:hierarchy}):} Resolving the multivariate problem deferred in Version~1, degree-profile preservation of $\Phi$ yields $\sum_T \prod_v c_T(v)!\, w_{c_T(v)} = n!\, P_n(\mathbf{w}) = \sum_{\mathbf{m}} \frac{(n!)^2}{\prod_d m_d!} \prod_d w_d^{m_d}$, simultaneously recovering Catalan, Motzkin, Large Schr\"oder, $m$-ary Fuss--Catalan, and unweighted Cayley counts ($w_d = 1/d!$), and proving the exact normalized second-Ursell hierarchy $U_n^{\mathrm{Cayley}} \le M_n \le C_n \le S_n$.
+  \item \textbf{Complete Resolution of Every Version~1 Gap and Slip:} We align all theorems uniformly to $n \ge 0$ (including $n = 0$), prove the termination depth bound $\lev_T(v) \le n$ from scratch, fix the Version~1 off-by-one prose slip in the plane-tree recurrence ($P_{m+1}$ counts $(m+2)$-node trees), make all reconstruction preconditions explicit, and replace all proof sketches with complete arguments.
+  \item \textbf{Transparent Standalone Zero-Mathlib Lean~4.36.0 + AST Zero-Float Python Verification:} Eliminating Version~1's opaque Mathlib snapshot, upstream repository, and import-narrowing patch, we print all core Lean definitions verbatim in Section~\ref{sec:lean}, verify 48 audited Lean declarations (\texttt{-DwarningAsError=true}, 0 \texttt{sorry}, 0 \texttt{native\_decide}) including 11 in-kernel computational cross-checks, and corroborate every table and polynomial identity with an AST-audited zero-float Python/SymPy suite (7/7 \texttt{pytest -W error}).
+\end{enumerate}
+
+\section{Rooted Spanning Trees, Depth Bounds, and the Degree-Profile-Preserving Bijection}\label{sec:bijection}
+
+Fix an integer $n \ge 0$ and let $V_n = \{0,1,\dots,n\}$ with distinguished root $0$.
+
+\begin{definition}[Rooted Spanning Tree via Parent Map and Level Witness]\label{def:rooted-tree}
+A \emph{rooted spanning tree} of $K_{n+1}$ rooted at $0$ is a pair $T = (p_T, \lev_T)$ consisting of a parent map $p_T : V_n \to V_n$ and a breadth-first level function $\lev_T : V_n \to \NN$ satisfying:
+\begin{enumerate}
+  \item[(R1)] $p_T(0) = 0$ and $\lev_T(0) = 0$;
+  \item[(R2)] for every $v \in V_n \setminus \{0\}$, $\lev_T(v) = \lev_T(p_T(v)) + 1$.
+\end{enumerate}
+The \emph{children} and \emph{child count} of $v \in V_n$ are
+\[
+\ch_T(v) \;=\; \{w \in V_n \setminus \{0\} : p_T(w) = v\}, \qquad c_T(v) \;=\; |\ch_T(v)|.
+\]
+We denote the set of rooted spanning trees of $K_{n+1}$ by $\ST(K_{n+1})$.
+\end{definition}
+
+\begin{remark}[Equivalence with Undirected Spanning Trees and Level-Clash Uniqueness]\label{rem:graph-equiv}
+Every undirected spanning tree $E \subseteq \binom{V_n}{2}$ rooted at $0$ defines a unique parent map $p_E$ (taking the unique neighbor of $w \neq 0$ on the unique path from $w$ to $0$) and unique BFS distance $\lev_E(w)$ satisfying (R1)--(R2). Conversely, given $(p_T, \lev_T)$ satisfying (R1)--(R2), let $E_T = \{\{w, p_T(w)\} : w \in V_n \setminus \{0\}\}$. By (R2), $w \neq p_T(w)$ for all $w \neq 0$, and no two distinct $w_1 \neq w_2 \in V_n \setminus \{0\}$ can produce the same undirected edge $\{w_1, p_T(w_1)\} = \{w_2, p_T(w_2)\}$: otherwise $p_T(w_1) = w_2$ and $p_T(w_2) = w_1$, giving
+\[
+\lev_T(w_1) = \lev_T(w_2) + 1 \quad\text{and}\quad \lev_T(w_2) = \lev_T(w_1) + 1,
+\]
+an arithmetic contradiction (\emph{level-clash lemma}, formalized as \texttt{level\_clash}). Hence $|E_T| = n$. Moreover, iterating $p_T$ strictly decreases $\lev_T$ by $1$ at each step until reaching $\lev_T(x)=0$, which forces $x=0$ by (R2); thus $(V_n, E_T)$ is connected on $n+1$ vertices with $n$ edges, hence a spanning tree. Finally, by induction on $d = \lev_{T_1}(v)$, any two level functions satisfying (R1)--(R2) for the same parent map coincide (\texttt{RootedTree.level\_unique}). Thus Definition~\ref{def:rooted-tree} is in canonical bijection with undirected spanning trees of $K_{n+1}$ for every $n \ge 0$ (including $n=0$, where $\ST(K_1)$ is a singleton with $c_T(0)=0$).
+\end{remark}
+
+\begin{lemma}[Exact Depth Bound]\label{lem:level-bound}
+For every $n \ge 0$, every $T \in \ST(K_{n+1})$, and every $v \in V_n$,
+\[
+\lev_T(v) \;\le\; n.
+\]
+\end{lemma}
+\begin{proof}
+Define the $k$-fold parent iterate $p_T^{(0)}(v) = v$ and $p_T^{(k+1)}(v) = p_T^{(k)}(p_T(v))$. By induction on $k \le \lev_T(v)$ using (R2),
+\begin{equation}\label{eq:iter-level}
+\lev_T\bigl(p_T^{(k)}(v)\bigr) + k \;=\; \lev_T(v) \qquad (0 \le k \le \lev_T(v)).
+\end{equation}
+Consider the map $f : \{0, 1, \dots, \lev_T(v)\} \to V_n$ given by $f(k) = p_T^{(k)}(v)$. If $f(a) = f(b)$ for $0 \le a, b \le \lev_T(v)$, then applying $\lev_T$ and~\eqref{eq:iter-level} gives $\lev_T(v) - a = \lev_T(v) - b$, so $a = b$. Thus $f$ is an injection from a set of size $\lev_T(v)+1$ into $V_n$ of size $n+1$. By the Pigeonhole Principle (\texttt{fin\_injective\_le}), $\lev_T(v) + 1 \le n + 1$, i.e., $\lev_T(v) \le n$.
+\end{proof}
+
+Lemma~\ref{lem:level-bound} closes the omitted well-foundedness bound noted in Version~1: the recursion measure $(n+1) - \lev_T(v)$ strictly decreases in $\NN$ along every parent-to-child edge $v \to w$ because $\lev_T(w) = \lev_T(v) + 1 \le n < n+1$.
+
+\begin{definition}[Ordered Rooted Spanning Trees and Root-$0$ Labeled Plane Trees]\label{def:ord-and-plane}
+\begin{enumerate}
+  \item An \emph{ordered rooted spanning tree} on $V_n$ is a pair $(T, L) \in \OrdST(K_{n+1})$ where $T \in \ST(K_{n+1})$ and $L : V_n \to \mathrm{List}(V_n)$ assigns to each $v \in V_n$ a duplicate-free list $L(v)$ whose set of entries equals $\ch_T(v)$. In particular, $|L(v)| = c_T(v)$, so the fiber over a fixed $T \in \ST(K_{n+1})$ has exact cardinality $\prod_{v=0}^n c_T(v)!$.
+  \item A \emph{vertex-labeled plane tree} over an alphabet $A$ is a single-constructor inductive rose tree $u = \mathrm{node}(a, [u_1, \dots, u_d])$ carrying a root label $a \in A$ and a finite ordered list of labeled plane subtrees $u_1, \dots, u_d$ (empty if $u$ is a leaf). Its root-first preorder label list is defined recursively by $\mathrm{labels}(\mathrm{node}(a, [u_1,\dots,u_d])) = a :: \mathrm{labels}(u_1) \mathbin{+\!+} \cdots \mathbin{+\!+} \mathrm{labels}(u_d)$.
+  \item Let $\mathcal{L}_n$ denote the set of labeled plane trees $u$ over $V_n$ satisfying three validity invariants: (i) $\mathrm{root}(u) = 0$; (ii) $\mathrm{labels}(u)$ is duplicate-free (\texttt{Nodup}); and (iii) every $v \in V_n$ occurs in $\mathrm{labels}(u)$.
+  \item For any labeled plane tree $u = \mathrm{node}(a, [u_1,\dots,u_d])$ and $x \in A$, define the direct child-label list recursively by
+  \[
+  \childrenOf(\mathrm{node}(a, cs), x) \;=\;
+  \begin{cases}
+  [\mathrm{root}(t) : t \in cs] & \text{if } a = x, \\
+  \mathrm{flatMap}_{t \in cs}\bigl(\childrenOf(t, x)\bigr) & \text{if } a \neq x,
+  \end{cases}
+  \]
+  and set $\outdeg(u, x) = |\childrenOf(u, x)|$.
+\end{enumerate}
+\end{definition}
+
+For $(T, L) \in \OrdST(K_{n+1})$, define the fuel-bounded encoding $\Phi_{T,L}^{\mathrm{aux}} : \NN \times V_n \to \mathrm{LPlaneTree}(V_n)$ by
+\[
+\Phi_{T,L}^{\mathrm{aux}}(0, v) = \mathrm{node}(v, []), \qquad
+\Phi_{T,L}^{\mathrm{aux}}(f+1, v) = \mathrm{node}\bigl(v,\, \mathrm{map}\,(\Phi_{T,L}^{\mathrm{aux}}(f, \cdot))\, (L(v))\bigr),
+\]
+and set $\Phi(T, L) := \Phi_{T,L}^{\mathrm{aux}}(n + 1, 0)$.
+
+\begin{proposition}[Subtree Labels, Duplicate-Freeness, and Child-Order Recovery]\label{prop:encode-props}
+Let $(T, L) \in \OrdST(K_{n+1})$, $v \in V_n$, and $f \ge n - \lev_T(v)$. Then:
+\begin{enumerate}
+  \item[\textup{(a)}] $w \in \mathrm{labels}\bigl(\Phi_{T,L}^{\mathrm{aux}}(f, v)\bigr)$ if and only if there exists $k \in \NN$ with $k \le n - \lev_T(v)$, $p_T^{(k)}(w) = v$, and $\lev_T(w) = \lev_T(v) + k$.
+  \item[\textup{(b)}] The list $\mathrm{labels}\bigl(\Phi_{T,L}^{\mathrm{aux}}(f, v)\bigr)$ is duplicate-free.
+  \item[\textup{(c)}] For every $w \in \mathrm{labels}\bigl(\Phi_{T,L}^{\mathrm{aux}}(f, v)\bigr)$, $\childrenOf\bigl(\Phi_{T,L}^{\mathrm{aux}}(f, v), w\bigr) = L(w)$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+We proceed by induction on $f$.
+
+\emph{Base case $f = 0$:} Since $n - \lev_T(v) \le 0$ and $\lev_T(v) \le n$ by Lemma~\ref{lem:level-bound}, we have $\lev_T(v) = n$. Thus $\Phi_{T,L}^{\mathrm{aux}}(0, v) = \mathrm{node}(v, [])$ has label list $[v]$ (clearly duplicate-free). For (a), $k \le n - \lev_T(v) = 0$ forces $k=0$ and $w = p_T^{(0)}(w) = v$. For (c), $w = v$, and $L(v)$ must be empty because any $c \in L(v) = \ch_T(v)$ would satisfy $\lev_T(c) = n + 1$, contradicting Lemma~\ref{lem:level-bound}; hence $\childrenOf(\mathrm{node}(v, []), v) = [] = L(v)$.
+
+\emph{Inductive step $f \to f + 1$:} For any $c \in L(v) = \ch_T(v)$, we have $\lev_T(c) = \lev_T(v) + 1 \le n$, so $n - \lev_T(c) \le f$ and the inductive hypothesis applies to $(f, c)$.
+\begin{itemize}
+  \item For (a): if $w = v$, take $k = 0$. If $w \in \mathrm{labels}(\Phi_{T,L}^{\mathrm{aux}}(f, c))$ for some $c \in L(v)$, the inductive hypothesis gives $k \le n - \lev_T(c)$ with $p_T^{(k)}(w) = c$ and $\lev_T(w) = \lev_T(c) + k$. Using the identity $p_T^{(k+1)}(w) = p_T(p_T^{(k)}(w))$ (proved by induction on $k$), we obtain $p_T^{(k+1)}(w) = p_T(c) = v$, $\lev_T(w) = \lev_T(v) + (k+1)$, and $k+1 \le n - \lev_T(v)$. Conversely, if $p_T^{(k'+1)}(w) = v$ and $\lev_T(w) = \lev_T(v) + k' + 1$, set $c := p_T^{(k')}(w)$. By~\eqref{eq:iter-level}, $\lev_T(c) = \lev_T(w) - k' = \lev_T(v) + 1 \ge 1$, so $c \neq 0$ (as $\lev_T(0) = 0$) and $p_T(c) = p_T^{(k'+1)}(w) = v$, hence $c \in \ch_T(v) = L(v)$, and the inductive hypothesis places $w \in \mathrm{labels}(\Phi_{T,L}^{\mathrm{aux}}(f, c))$.
+  \item For (b): the root label $v$ cannot lie in any child's subtree $\Phi_{T,L}^{\mathrm{aux}}(f, c)$, because by (a) every $w$ in that subtree satisfies $\lev_T(w) = \lev_T(c) + k = \lev_T(v) + 1 + k > \lev_T(v)$, ruling out $w = v$. Each child subtree is duplicate-free by induction. Finally, for two distinct children $c_1 \neq c_2$ in the duplicate-free list $L(v)$, if some $w$ belonged to both subtrees, then (a) would give $k_1, k_2$ with $\lev_T(w) = \lev_T(v) + 1 + k_1 = \lev_T(v) + 1 + k_2$, forcing $k_1 = k_2$, whence $c_1 = p_T^{(k_1)}(w) = p_T^{(k_2)}(w) = c_2$, a contradiction.
+  \item For (c): if $w = v$, then $\childrenOf(\Phi_{T,L}^{\mathrm{aux}}(f+1, v), v) = \mathrm{map}(\mathrm{root} \circ \Phi_{T,L}^{\mathrm{aux}}(f, \cdot))(L(v)) = L(v)$ since $\mathrm{root}(\Phi_{T,L}^{\mathrm{aux}}(f, x)) = x$. If $w \neq v$, then $w$ lies in $\mathrm{labels}(\Phi_{T,L}^{\mathrm{aux}}(f, c))$ for a unique $c \in L(v)$ by (b). For every other $c' \in L(v)$, $w \notin \mathrm{labels}(\Phi_{T,L}^{\mathrm{aux}}(f, c'))$, so $\childrenOf(\Phi_{T,L}^{\mathrm{aux}}(f, c'), w) = []$ (by structural induction on labeled trees). Thus the $\mathrm{flatMap}$ collapses to $\childrenOf(\Phi_{T,L}^{\mathrm{aux}}(f, c), w) = L(w)$ by induction. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{theorem}[Degree-Profile-Preserving Bijection $\Phi : \OrdST(K_{n+1}) \xrightarrow{\sim} \mathcal{L}_n$]\label{thm:bijection}
+For every $n \ge 0$, the map $\Phi : \OrdST(K_{n+1}) \to \mathcal{L}_n$ is a bijection with explicit inverse $\Psi : \mathcal{L}_n \to \OrdST(K_{n+1})$ satisfying:
+\begin{enumerate}
+  \item[\textup{(i)}] $\Phi(T, L) \in \mathcal{L}_n$, and $\childrenOf(\Phi(T, L), v) = L(v)$ for every $v \in V_n$;
+  \item[\textup{(ii)}] \emph{Exact degree-profile preservation:} $\outdeg(\Phi(T, L), v) = c_T(v)$ for every $v \in V_n$;
+  \item[\textup{(iii)}] $\Psi(\Phi(T, L)) = (T, L)$ for all $(T, L) \in \OrdST(K_{n+1})$, and $\Phi(\Psi(u)) = u$ for all $u \in \mathcal{L}_n$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\textbf{(i)--(ii) Forward validity and degree preservation.} Take $v = 0$ and $f = n + 1 \ge n - \lev_T(0)$ in Proposition~\ref{prop:encode-props}. Immediately $\mathrm{root}(\Phi(T,L)) = 0$ and $\mathrm{labels}(\Phi(T,L))$ is duplicate-free. For every $w \in V_n$, taking $k = \lev_T(w) \le n$ in~\eqref{eq:iter-level} gives $\lev_T(p_T^{(k)}(w)) = 0$, hence $p_T^{(k)}(w) = 0$ by (R2), so $w \in \mathrm{labels}(\Phi(T,L))$ by Proposition~\ref{prop:encode-props}(a). Thus $\Phi(T,L) \in \mathcal{L}_n$. Part~(c) of Proposition~\ref{prop:encode-props} yields $\childrenOf(\Phi(T,L), v) = L(v)$, and taking lengths yields $\outdeg(\Phi(T,L), v) = |L(v)| = c_T(v)$ because $L(v)$ is a duplicate-free listing of $\ch_T(v)$.
+
+\textbf{Injectivity of $\Phi$.} If $\Phi(T_1, L_1) = \Phi(T_2, L_2)$, then $L_1(v) = \childrenOf(\Phi(T_1, L_1), v) = \childrenOf(\Phi(T_2, L_2), v) = L_2(v)$ for all $v \in V_n$. For any $w \neq 0$, $w \in L_1(p_{T_1}(w)) = L_2(p_{T_1}(w)) = \ch_{T_2}(p_{T_1}(w))$, forcing $p_{T_2}(w) = p_{T_1}(w)$, while $p_{T_1}(0) = 0 = p_{T_2}(0)$. By uniqueness of levels (Remark~\ref{rem:graph-equiv}), $\lev_{T_1} = \lev_{T_2}$, so $(T_1, L_1) = (T_2, L_2)$.
+
+\textbf{Explicit inverse $\Psi$ and surjectivity.} Given $u \in \mathcal{L}_n$, structural induction on any duplicate-free labeled plane tree $u$ (\texttt{exists\_parent\_and\_depth} and \texttt{childrenOf\_parent\_unique}) shows that:
+\begin{itemize}
+  \item Every label $y \in \mathrm{labels}(u)$ has a unique structural depth $\mathrm{depthOf}(u, y) \in \NN$, with $\mathrm{depthOf}(u, \mathrm{root}(u)) = 0$.
+  \item Every non-root label $y \neq \mathrm{root}(u)$ has a unique structural parent $p = \mathrm{parentOf}(u, y) \in \mathrm{labels}(u)$ such that $y \in \childrenOf(u, p)$ and $\mathrm{depthOf}(u, y) = \mathrm{depthOf}(u, p) + 1$.
+  \item Each list $\childrenOf(u, v)$ is duplicate-free (\texttt{nodup\_childrenOf}) and never contains $\mathrm{root}(u) = 0$ (\texttt{root\_not\_mem\_childrenOf}).
+\end{itemize}
+Define $\Psi(u) := (T_u, L_u)$ by setting $p_{T_u}(0) = 0$, $p_{T_u}(w) = \mathrm{parentOf}(u, w)$ for $w \neq 0$, $\lev_{T_u}(v) = \mathrm{depthOf}(u, v)$, and $L_u(v) = \childrenOf(u, v)$. By the three properties above, $(T_u, L_u) \in \OrdST(K_{n+1})$ with $w \in L_u(v) \iff w \neq 0 \land p_{T_u}(w) = v$.
+
+To prove $\Phi(\Psi(u)) = u$, we prove the explicit general reconstruction lemma (\texttt{encodeAux\_\allowbreak reconstruct}, resolving the omitted preconditions of Version~1): for \emph{any} $(T, L) \in \OrdST(K_{n+1})$, any duplicate-free labeled plane tree $s$ over $V_n$ whose labels satisfy $L(x) = \childrenOf(s, x)$ for all $x \in \mathrm{labels}(s)$, and any fuel $f \ge n - \lev_T(\mathrm{root}(s)) + 1$,
+\[
+\Phi_{T,L}^{\mathrm{aux}}(f, \mathrm{root}(s)) \;=\; s.
+\]
+Proof by structural induction on $s = \mathrm{node}(a, cs)$: since $f \ge 1$, write $f = f' + 1$. At the root, $L(a) = \childrenOf(s, a) = [\mathrm{root}(t) : t \in cs]$. Thus
+\[
+\Phi_{T,L}^{\mathrm{aux}}(f'+1, a) \;=\; \mathrm{node}\bigl(a,\, [\Phi_{T,L}^{\mathrm{aux}}(f', \mathrm{root}(t)) : t \in cs]\bigr).
+\]
+For each $t \in cs$, $\mathrm{labels}(t)$ is duplicate-free (being a sublist of $\mathrm{labels}(s)$), $\mathrm{root}(t) \in L(a) = \ch_T(a)$ implies $\lev_T(\mathrm{root}(t)) = \lev_T(a) + 1 \le n$ so $f' \ge n - \lev_T(\mathrm{root}(t)) + 1$, and for every $x \in \mathrm{labels}(t)$ we have $x \neq a$ and $x$ lies in no other subtree of $cs$, so $L(x) = \childrenOf(s, x) = \childrenOf(t, x)$. By structural induction, $\Phi_{T,L}^{\mathrm{aux}}(f', \mathrm{root}(t)) = t$ for every $t \in cs$, giving $\Phi_{T,L}^{\mathrm{aux}}(f'+1, a) = s$.
+
+Applying this lemma to $(T_u, L_u) = \Psi(u)$, $s = u$, and $f = n + 1 \ge n - \lev_{T_u}(0) + 1$ yields $\Phi(\Psi(u)) = u$. Finally, $\Psi(\Phi(T,L)) = (T, L)$ follows immediately from injectivity of $\Phi$ applied to $\Phi(\Psi(\Phi(T,L))) = \Phi(T,L)$.
+\end{proof}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_bijection_diagram.pdf}
+  \caption{The degree-profile-preserving bijection $\Phi \leftrightarrow \Psi$ on $K_4$ ($n=3$) for child-count vector $\mathbf{c}=(2,1,0,0)$: (a)~an ordered rooted spanning tree $(T,L) \in \OrdST(K_4)$, (b)~its root-$0$ labeled plane tree $u = \Phi(T,L) \in \mathcal{L}_3$ with $\outdeg(u,v)=c_T(v)$, and (c)~rigid decomposition into an unlabeled shape ($C_3=5$ shapes) and a root-$0$ preorder label permutation ($3!=6$ choices), alongside the Exact Child-Vector Rigidity count $W(2,1,0,0)=(3-1)!\cdot 2 = 4$.}
+  \label{fig:bijection}
+\end{figure}
+
+\section{Rigidity, Plane-Tree Enumeration, and the Base Catalan Identity}\label{sec:base-catalan}
+
+Let $\mathcal{P}_m$ denote the set of \emph{unlabeled plane trees} (single-constructor inductive type $\mathrm{node}(cs)$ with $cs \in \mathrm{List}(\mathrm{PlaneTree})$) having exactly $m + 1$ nodes, so that $P_m := |\mathcal{P}_m|$ counts $(m+1)$-node trees for every $m \ge 0$.
+
+\begin{proposition}[Rigidity and Exact Enumeration of $\mathcal{P}_m$ and $\mathcal{L}_n$]\label{prop:rigidity-count}
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Rigidity:} Every labeled plane tree $u$ is uniquely determined by its underlying unlabeled shape $\mathrm{shape}(u)$ and its root-first preorder label list $\mathrm{labels}(u)$.
+  \item[\textup{(b)}] \emph{Catalan enumeration of $\mathcal{P}_m$:} For every $m \ge 0$, $P_m = C_m$, where $C_0 = 1$ and $C_{m+1} = \sum_{i=0}^m C_i C_{m-i} = \frac{1}{m+2}\binom{2m+2}{m+1}$.
+  \item[\textup{(c)}] \emph{Cardinality of $\mathcal{L}_n$:} For every $n \ge 0$, $|\mathcal{L}_n| = n!\, C_n$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+\emph{(a) Rigidity.} We prove the stronger prefix-invariant statement (\texttt{lplaneTree\_\allowbreak rigidity\_\allowbreak aux}): if $\mathrm{shape}(u) = \mathrm{shape}(v)$ and $\mathrm{labels}(u) \mathbin{+\!+} r_1 = \mathrm{labels}(v) \mathbin{+\!+} r_2$, then $u = v$ and $r_1 = r_2$. Write $u = \mathrm{node}(a, cs)$ and $v = \mathrm{node}(b, ds)$. Comparing heads of the label lists gives $a = b$; comparing shapes gives $\mathrm{map}\,\mathrm{shape}\, cs = \mathrm{map}\,\mathrm{shape}\, ds$, so $cs$ and $ds$ have the same length and matching shapes elementwise. Inducting along the child lists peels off each matching subtree pair $(t, w)$ together with its exact preorder slice, concluding $cs = ds$ and $r_1 = r_2$. Setting $r_1 = r_2 = []$ gives rigidity.
+
+\emph{(b) Exact Catalan recurrence (fixing Version~1's off-by-one prose slip).} For $m = 0$, the unique $1$-node plane tree is $\mathrm{node}([])$, so $P_0 = 1 = C_0$. For any $m \ge 0$, a plane tree $t = \mathrm{node}(t_1 :: cs') \in \mathcal{P}_{m+1}$ has $m + 2 \ge 2$ nodes, hence a non-empty child list with a first subtree $t_1$ and remaining root-tree $t_{\mathrm{rest}} = \mathrm{node}(cs')$. Since $|t| = |t_1| + |t_{\mathrm{rest}}| = m + 2$ with $|t_1| \ge 1$ and $|t_{\mathrm{rest}}| \ge 1$, writing $|t_1| = i + 1$ and $|t_{\mathrm{rest}}| = j + 1$ gives $i, j \ge 0$ with $i + j = m$, $t_1 \in \mathcal{P}_i$, and $t_{\mathrm{rest}} \in \mathcal{P}_j$. Conversely, prepending any $t_1 \in \mathcal{P}_i$ to the child list of any $\mathrm{node}(cs') \in \mathcal{P}_{m-i}$ uniquely recovers a tree in $\mathcal{P}_{m+1}$ (distinct indices $i \neq i'$ yield distinct first-child sizes $i+1 \neq i'+1$). Thus $\mathcal{P}_{m+1} \cong \bigsqcup_{i=0}^m (\mathcal{P}_i \times \mathcal{P}_{m-i})$, yielding $P_{m+1} = \sum_{i=0}^m P_i P_{m-i} = C_{m+1}$ (explicitly constructed and proved duplicate-free in Lean as \texttt{allPlaneTrees}, \texttt{size\_mem\_allPlaneTrees}, \texttt{nodup\_allPlaneTrees}, and \texttt{length\_allPlaneTrees\_eq\_catalan}).
+
+\emph{(c) Cardinality of $\mathcal{L}_n$.} By (a), the map $u \mapsto (\mathrm{shape}(u), \mathrm{labels}(u))$ is a bijection between $\mathcal{L}_n$ and $\mathcal{P}_n \times \mathrm{Perm}_0(V_n)$, where $\mathrm{Perm}_0(V_n)$ consists of all permutations of $\{0,1,\dots,n\}$ beginning with $0$ (each shape of size $n+1$ can be populated uniquely in preorder by any such list). Since $|\mathcal{P}_n| = C_n$ and $|\mathrm{Perm}_0(V_n)| = n!$, we conclude $|\mathcal{L}_n| = n!\, C_n$.
+\end{proof}
+
+\begin{corollary}[Rooted Child-Factorial Catalan Identity, All $n \ge 0$]\label{cor:base-catalan}
+For every integer $n \ge 0$,
+\[
+\sum_{T \in \ST(K_{n+1})} \prod_{v=0}^{n} c_T(v)! \;=\; n!\, C_n,
+\qquad\text{and equivalently}\qquad
+\frac{n+1}{(n+1)!} \sum_{T \in \ST(K_{n+1})} \prod_{v=0}^{n} c_T(v)! \;=\; C_n.
+\]
+\end{corollary}
+\begin{proof}
+By Definition~\ref{def:ord-and-plane}(1), Theorem~\ref{thm:bijection}, and Proposition~\ref{prop:rigidity-count}(c),
+\[
+\sum_{T \in \ST(K_{n+1})} \prod_{v=0}^{n} c_T(v)! \;=\; |\OrdST(K_{n+1})| \;=\; |\mathcal{L}_n| \;=\; n!\, C_n.
+\]
+Multiplying by $(n+1)/(n+1)! = 1/n!$ (since $(n+1)! = (n+1)n!$ and $n! > 0$) yields the normalized identity for all $n \ge 0$ (including $n = 0$, where $1 = 0!\cdot C_0$).
+\end{proof}
+
+\section{Exact Child-Vector Rigidity, Ballot/Narayana Refinements, and \texorpdfstring{$k$}{k}-Rooted Spanning Forests}\label{sec:rigidity-forests}
+
+While Section~\ref{sec:base-catalan} recovers the global Catalan identity~\eqref{eq:headline-norm}, fixing the vertex-by-vertex child-count vector reveals a much sharper exact invariance law that simultaneously produces ballot numbers, Narayana numbers, and $k$-rooted spanning forest generalizations.
+
+\begin{theorem}[Exact Child-Vector Rigidity Law]\label{thm:rigidity}
+Fix $n \ge 1$ and let $\mathbf{c} = (c_0, c_1, \dots, c_n) \in \NN^{n+1}$ be any weak composition of $n$ (i.e., $\sum_{v=0}^n c_v = n$). Let
+\[
+N_{\ST}(\mathbf{c}) \;=\; \bigl|\{T \in \ST(K_{n+1}) : (c_T(0),\dots,c_T(n)) = \mathbf{c}\}\bigr|,
+\qquad
+W(\mathbf{c}) \;=\; \sum_{\substack{T \in \ST(K_{n+1}) \\ c_T = \mathbf{c}}} \prod_{v=0}^{n} c_T(v)!.
+\]
+Then:
+\begin{enumerate}
+  \item[\textup{(a)}] $N_{\ST}(\mathbf{c}) = 0$ if $c_0 = 0$, and for every $c_0 \ge 1$,
+  \begin{equation}\label{eq:moon-count}
+  N_{\ST}(\mathbf{c}) \;=\; \frac{(n-1)!}{(c_0 - 1)!\, \prod_{v=1}^{n} c_v!} \;=\; \frac{c_0}{n}\binom{n}{c_0, c_1, \dots, c_n}.
+  \end{equation}
+  \item[\textup{(b)}] For every weak composition $\mathbf{c}$ of $n$ (including $c_0 = 0$),
+  \begin{equation}\label{eq:rigidity-law}
+  W(\mathbf{c}) \;=\; N_{\ST}(\mathbf{c}) \prod_{v=0}^{n} c_v! \;=\; (n-1)!\, c_0.
+  \end{equation}
+  In particular, the child-factorial weighted sum over trees with exact child-count vector $\mathbf{c}$ depends \emph{solely} on the root child count $c_0$, completely independent of how $n - c_0$ is distributed among $(c_1, \dots, c_n)$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\emph{(a)} Every spanning tree on $n+1 \ge 2$ vertices has degree $\deg_T(0) = c_T(0) \ge 1$ at the root $0$, and degree $\deg_T(v) = c_T(v) + 1$ at every non-root vertex $v \in \{1,\dots,n\}$ (accounting for its unique parent edge plus its $c_T(v)$ child edges). Under the classical Prüfer bijection between $\ST(K_{n+1})$ and sequences in $V_n^{n-1}$ \cite{Moon1970}, each vertex $v \in V_n$ appears exactly $\deg_T(v) - 1$ times in the Prüfer code. Thus vertex $0$ appears $c_0 - 1$ times and each $v \in \{1,\dots,n\}$ appears $c_v$ times. The number of words of length $n - 1$ with these exact multiplicities is the multinomial coefficient $\frac{(n-1)!}{(c_0-1)!\prod_{v=1}^n c_v!} = \frac{c_0}{n}\binom{n}{c_0, c_1, \dots, c_n}$. (For $n=1$, $c_0=1, c_1=0$ gives $0!/(0!\,0!)=1$.)
+
+\emph{(b)} If $c_0 = 0$, both sides of~\eqref{eq:rigidity-law} equal $0$. If $c_0 \ge 1$, multiplying~\eqref{eq:moon-count} by $\prod_{v=0}^n c_v! = c_0\,(c_0-1)!\prod_{v=1}^n c_v!$ cancels every factorial in the denominator identically (formalized algebraically in Lean as \texttt{childVector\_rigidity\_cancellation}):
+\[
+W(\mathbf{c}) \;=\; \frac{(n-1)!}{(c_0-1)!\prod_{v=1}^n c_v!} \cdot c_0\,(c_0-1)!\prod_{v=1}^n c_v! \;=\; (n-1)!\, c_0. \qedhere
+\]
+\end{proof}
+
+\begin{remark}[Alternative Three-Line Proof of Corollary~\ref{cor:base-catalan}]
+Summing~\eqref{eq:rigidity-law} over all $\binom{2n}{n}$ weak compositions $\mathbf{c} = (c_0,\dots,c_n)$ of $n$ into $n+1$ non-negative parts immediately recovers Corollary~\ref{cor:base-catalan}: by coordinate symmetry, the average value of $c_0$ over all weak compositions of $n$ into $n+1$ parts is $\frac{n}{n+1}$, so
+\[
+\sum_{\mathbf{c}} W(\mathbf{c}) \;=\; (n-1)!\, \frac{n}{n+1}\binom{2n}{n} \;=\; n!\, C_n.
+\]
+More importantly, the exact same coordinate-averaging principle evaluates arbitrary linear slices of $\mathbf{c}$.
+\end{remark}
+
+\begin{theorem}[Exact Root-Degree Catalan Ballot Triangle Refinement]\label{thm:ballot}
+For every $n \ge 1$ and every root child count $1 \le r \le n$,
+\begin{equation}\label{eq:ballot-refinement}
+\sum_{\substack{T \in \ST(K_{n+1}) \\ c_T(0) = r}} \prod_{v=0}^{n} c_T(v)! \;=\; n!\, B(n, r),
+\end{equation}
+where $B(n, r) = \frac{r}{n}\binom{2n - r - 1}{n - 1} = \binom{2n - r - 1}{n - 1} - \binom{2n - r - 1}{n}$ is the $(n,r)$-th Catalan ballot triangle number, with $\sum_{r=1}^n B(n, r) = C_n$.
+\end{theorem}
+\begin{proof}
+Fix $c_0 = r \in \{1,\dots,n\}$. The remaining $n$ coordinates $(c_1,\dots,c_n) \in \NN^n$ range freely over all weak compositions of $n - r$ into $n$ parts, of which there are $\binom{(n-r) + n - 1}{n - 1} = \binom{2n - r - 1}{n - 1}$. By Theorem~\ref{thm:rigidity}(b), every such composition contributes $(n-1)!\, r$, giving
+\[
+\sum_{c_T(0)=r} \prod_{v=0}^n c_T(v)! \;=\; (n-1)!\, r \binom{2n-r-1}{n-1} \;=\; n!\, \frac{r}{n}\binom{2n-r-1}{n-1} \;=\; n!\, B(n, r).
+\]
+The division-free identity $n\bigl(\binom{2n-r-1}{n-1} - \binom{2n-r-1}{n}\bigr) = r\binom{2n-r-1}{n-1}$ is formally proved in Lean (\texttt{ballot\_mul\_n}).
+\end{proof}
+
+\begin{theorem}[Exact Leaf-Count Narayana Refinement]\label{thm:narayana}
+For $T \in \ST(K_{n+1})$ ($n \ge 1$), let $\ell(T) = |\{v \in V_n : c_T(v) = 0\}|$ be the number of leaves (vertices with no children). For every $1 \le k \le n$,
+\begin{equation}\label{eq:narayana-refinement}
+\sum_{\substack{T \in \ST(K_{n+1}) \\ \ell(T) = k}} \prod_{v=0}^{n} c_T(v)! \;=\; n!\, N(n, k),
+\end{equation}
+where $N(n, k) = \frac{1}{n}\binom{n}{k}\binom{n}{k-1} = \binom{n}{k}\binom{n-1}{k-1} - \binom{n}{k-1}\binom{n-1}{k}$ is the $(n,k)$-th Narayana number, satisfying $N(n, k) = N(n, n + 1 - k)$ and $\sum_{k=1}^n N(n, k) = C_n$.
+\end{theorem}
+\begin{proof}
+Since $n \ge 1$, the root $0$ has $c_0 \ge 1$, so the $k$ leaves are a $k$-element subset of $\{1,\dots,n\}$ ($\binom{n}{k}$ choices). For each choice of leaf set, the remaining $n + 1 - k$ coordinates (consisting of $c_0$ together with the $n - k$ non-leaf vertices in $\{1,\dots,n\}$) range over all \emph{positive} compositions of $n$ into $n + 1 - k$ parts, of which there are $\binom{n-1}{n-k} = \binom{n-1}{k-1}$. By symmetry among the $n + 1 - k$ positive coordinates, the sum of $c_0$ over all such positive compositions equals $\frac{n}{n+1-k}\binom{n-1}{k-1}$. Summing Theorem~\ref{thm:rigidity}(b) therefore gives
+\[
+\sum_{\ell(T)=k} \prod_{v=0}^n c_T(v)!
+\;=\; (n-1)!\, \binom{n}{k}\, \frac{n}{n+1-k}\binom{n-1}{k-1}.
+\]
+Since $(n+1-k)\binom{n}{k-1} = \frac{n!}{(k-1)!(n-k)!} = n\binom{n-1}{k-1}$, we have $\frac{n}{n+1-k}\binom{n-1}{k-1} = \binom{n}{k-1}$, and therefore
+\[
+\sum_{\ell(T)=k} \prod_{v=0}^n c_T(v)!
+\;=\; (n-1)!\binom{n}{k}\binom{n}{k-1}
+\;=\; n!\cdot \frac{1}{n}\binom{n}{k}\binom{n}{k-1}
+\;=\; n!\, N(n, k).
+\]
+The division-free determinantal identity $N(n,k) = \binom{n}{k}\binom{n-1}{k-1} - \binom{n}{k-1}\binom{n-1}{k}$ satisfying $n\, N(n,k) = \binom{n}{k}\binom{n}{k-1}$ is formally proved in Lean (\texttt{narayana\_mul\_n}).
+\end{proof}
+
+\subsection{Generalization to \texorpdfstring{$k$}{k}-Rooted Spanning Forests of \texorpdfstring{$K_{n+k}$}{K\_(n+k)}}
+
+Now fix integers $k \ge 1$ and $n \ge 0$, and partition the vertex set of $K_{n+k}$ into $k$ designated roots $R = \{0,1,\dots,k-1\}$ and $n$ non-root vertices $U = \{k,\dots,n+k-1\}$. Let $\mathcal{F}_{n,k}$ denote the set of \emph{$k$-rooted spanning forests} of $K_{n+k}$—acyclic spanning subgraphs with $k$ connected components, each containing exactly one root in $R$ (equivalently, acyclic parent maps $p_F : U \to R \cup U$). For each $v \in R \cup U$, let $c_F(v) = |\{w \in U : p_F(w) = v\}|$.
+
+\begin{theorem}[Exact $k$-Rooted Spanning Forest Ballot Law and Forest Rigidity]\label{thm:kforest}
+For every $k \ge 1$ and $n \ge 0$:
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Forest Child-Vector Rigidity ($n \ge 1$):} For any weak composition $\mathbf{c} = (c_0,\dots,c_{n+k-1})$ of $n$, let $s_R(\mathbf{c}) = \sum_{r=0}^{k-1} c_r$ be the total number of root children. Then the number of forests $F \in \mathcal{F}_{n,k}$ with child-count vector $\mathbf{c}$ is $N_{\mathcal{F}}(\mathbf{c}) = \frac{s_R(\mathbf{c})}{n}\binom{n}{c_0,\dots,c_{n+k-1}}$, and consequently
+  \[
+  W_k(\mathbf{c}) \;:=\; \sum_{\substack{F \in \mathcal{F}_{n,k} \\ c_F = \mathbf{c}}} \prod_{v=0}^{n+k-1} c_F(v)! \;=\; (n-1)!\, s_R(\mathbf{c}).
+  \]
+  \item[\textup{(b)}] \emph{Exact $k$-Forest Ballot Convolution (all $n \ge 0$):}
+  \begin{equation}\label{eq:kforest-identity}
+  \sum_{F \in \mathcal{F}_{n,k}} \prod_{v=0}^{n+k-1} c_F(v)! \;=\; n!\, C_n^{(k)},
+  \end{equation}
+  where $C_n^{(k)} = \frac{k}{n+k}\binom{2n+k-1}{n} = \binom{2n+k-1}{n} - \binom{2n+k-1}{n-1}$ (for $n \ge 1$, and $C_0^{(k)}=1$).
+  Setting $k = 1$ recovers Corollary~\ref{cor:base-catalan} ($C_n^{(1)} = C_n$), and for $1 \le r \le n$ we have $B(n, r) = C_{n-r}^{(r)}$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\emph{(a)} Contracting the root set $R$ into a single super-root $0^*$ maps any forest $F \in \mathcal{F}_{n,k}$ with root child counts $(c_0,\dots,c_{k-1})$ to a spanning tree $T^* \in \ST(K_{n+1})$ whose root $0^*$ has $s_R = \sum_{r=0}^{k-1} c_r$ children; conversely, splitting the $s_R$ child subtrees of $0^*$ into $k$ labeled subsets of sizes $c_0, \dots, c_{k-1}$ assigns each subset to its root $r \in R$ in $\binom{s_R}{c_0,\dots,c_{k-1}}$ ways. Multiplying~\eqref{eq:moon-count} for $T^*$ by $\binom{s_R}{c_0,\dots,c_{k-1}}$ cancels $s_R!$ cleanly:
+\[
+N_{\mathcal{F}}(\mathbf{c}) \;=\; \frac{(n-1)!}{(s_R - 1)!\prod_{v=k}^{n+k-1} c_v!} \cdot \frac{s_R!}{\prod_{r=0}^{k-1} c_r!} \;=\; \frac{s_R}{n}\binom{n}{c_0,\dots,c_{n+k-1}}.
+\]
+Multiplying by $\prod_{v=0}^{n+k-1} c_v!$ cancels every factorial in the denominator, yielding $W_k(\mathbf{c}) = (n-1)!\, s_R(\mathbf{c})$.
+
+\emph{(b)} For $n = 0$, $\mathcal{F}_{0,k}$ consists of the unique edgeless forest on $k$ roots, giving $1 = 0!\cdot C_0^{(k)}$. For $n \ge 1$, summing $W_k(\mathbf{c}) = (n-1)!\sum_{r=0}^{k-1} c_r$ over all $\binom{2n+k-1}{n}$ weak compositions of $n$ into $n+k$ non-negative parts uses coordinate symmetry: each of the $k$ root coordinates has average value $\frac{n}{n+k}$, so the average of $s_R$ is $\frac{kn}{n+k}$, giving
+\[
+\sum_{F \in \mathcal{F}_{n,k}} \prod_{v=0}^{n+k-1} c_F(v)! \;=\; (n-1)!\, \frac{kn}{n+k}\binom{2n+k-1}{n} \;=\; n!\, C_n^{(k)}.
+\]
+Equivalently, $\Phi$ generalizes bijectively to map ordered $k$-rooted forests onto $k$-tuples of labeled plane trees rooted at $(0,\dots,k-1)$ whose non-root labels partition $U$, counted by $n!\, [z^n] (C(z))^k = n!\, C_n^{(k)}$ by Raney's lemma \cite{Raney1960}. The division-free identities $(n+k)C_n^{(k)} = k\binom{2n+k-1}{n}$ and $C_n^{(1)} = C_n$ are formally proved in Lean (\texttt{forestCatalan\_mul\_add}, \texttt{forestCatalan\_one}).
+\end{proof}
+
+\section{Master Multivariate Child-Weight Theorem and Classical Specializations}\label{sec:multivariate}
+
+Version~1 deferred the evaluation of multivariate weights $\prod_v w_{c_T(v)}$ to future work. Because Theorem~\ref{thm:bijection}(ii) preserves the \emph{exact out-degree of every single vertex}, the multivariate theorem follows cleanly and unifies six classical combinatorial families.
+
+\begin{theorem}[Master Multivariate Child-Weight Theorem]\label{thm:multivariate}
+Let $R$ be any commutative ring (e.g., $\ZZ$, $\QQ$, or the polynomial ring $\ZZ[x_0, x_1, \dots]$) and let $\mathbf{w} = (w_0, w_1, w_2, \dots)$ be an arbitrary sequence of weights in $R$. For every $n \ge 0$, define the weighted plane-tree sum
+\[
+P_n(\mathbf{w}) \;:=\; \sum_{t \in \mathcal{P}_n} \prod_{v \in t} w_{\outdeg(t, v)}.
+\]
+Then:
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Bijective Master Identity:}
+  \begin{equation}\label{eq:master-multivariate}
+  \sum_{T \in \ST(K_{n+1})} \prod_{v=0}^{n} \bigl(c_T(v)!\, w_{c_T(v)}\bigr) \;=\; n!\, P_n(\mathbf{w}).
+  \end{equation}
+  \item[\textup{(b)}] \emph{Exact Degree-Profile (Raney--Kreweras) Expansion:} Let $\mathcal{M}_n$ be the set of degree-profile vectors $\mathbf{m} = (m_0, m_1, \dots, m_n) \in \NN^{n+1}$ satisfying $\sum_{d=0}^n m_d = n + 1$ and $\sum_{d=0}^n d\, m_d = n$. Then the number of unlabeled plane trees in $\mathcal{P}_n$ with exact out-degree profile $\mathbf{m}$ is $P(\mathbf{m}) = \frac{1}{n+1}\binom{n+1}{m_0,\dots,m_n} = \frac{n!}{\prod_{d=0}^n m_d!}$, and
+  \begin{equation}\label{eq:raney-profile}
+  \sum_{T \in \ST(K_{n+1})} \prod_{v=0}^{n} \bigl(c_T(v)!\, w_{c_T(v)}\bigr) \;=\; \sum_{\mathbf{m} \in \mathcal{M}_n} \frac{(n!)^2}{\prod_{d=0}^{n} m_d!} \prod_{d=0}^{n} w_d^{m_d}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\emph{(a)} By Definition~\ref{def:ord-and-plane}(1), each $T \in \ST(K_{n+1})$ has exactly $\prod_{v=0}^n c_T(v)!$ child orderings $L$, all sharing the same multiset of child counts $\{c_T(v)\}_{v=0}^n$. Hence
+\[
+\sum_{T \in \ST(K_{n+1})} \prod_{v=0}^{n} \bigl(c_T(v)!\, w_{c_T(v)}\bigr)
+\;=\; \sum_{(T,L) \in \OrdST(K_{n+1})} \prod_{v=0}^{n} w_{c_T(v)}
+\;=\; \sum_{u \in \mathcal{L}_n} \prod_{v=0}^{n} w_{\outdeg(u, v)},
+\]
+where the second equality applies Theorem~\ref{thm:bijection}(ii) ($\outdeg(\Phi(T,L), v) = c_T(v)$ for every $v \in V_n$). Under the rigidity bijection $\mathcal{L}_n \cong \mathcal{P}_n \times \mathrm{Perm}_0(V_n)$ of Proposition~\ref{prop:rigidity-count}(a), the product $\prod_v w_{\outdeg(u, v)}$ depends only on the unlabeled shape $\mathrm{shape}(u) \in \mathcal{P}_n$, and each shape carries exactly $n!$ root-$0$ preorder labelings, yielding~\eqref{eq:master-multivariate}.
+
+\emph{(b)} For $n=0$, $\mathcal{M}_0 = \{(1)\}$ gives $0!^2/1!\cdot w_0 = w_0$. For $n \ge 1$, the exact count $P(\mathbf{m}) = \frac{1}{n+1}\binom{n+1}{m_0,\dots,m_n}$ of unlabeled plane trees with out-degree profile $\mathbf{m} \in \mathcal{M}_n$ is classical by Raney's cyclic-shift lemma \cite{Raney1960,StanleyEC2}: encoding an unlabeled plane tree in preorder by its sequence of out-degrees $(d_0, d_1, \dots, d_n)$ places $\mathcal{P}_n$ in bijection with sequences $(d_0,\dots,d_n)$ having $\sum_{i=0}^n (d_i - 1) = -1$ and every proper prefix sum $\sum_{i=0}^r (d_i - 1) \ge 0$ ($0 \le r < n$); among the $\binom{n+1}{m_0,\dots,m_n}$ distinct permutations of a multiset with profile $\mathbf{m}$ (every cyclic shift is distinct because $\gcd(n+1, -1) = 1$), Raney's lemma selects a unique cyclic shift per orbit of size $n+1$. Multiplying $P(\mathbf{m}) = n! / \prod_d m_d!$ by $n!$ gives~\eqref{eq:raney-profile}. (Alternatively,~\eqref{eq:raney-profile} follows directly from Theorem~\ref{thm:rigidity}(b) by summing $(n-1)!\, c_0$ over all $\frac{(n+1)!}{\prod_d m_d!}$ weak compositions with profile $\mathbf{m}$: their average root coordinate is $\frac{n}{n+1}$, giving $(n-1)!\cdot \frac{n}{n+1}\cdot \frac{(n+1)!}{\prod_d m_d!} = \frac{(n!)^2}{\prod_d m_d!}$!)
+\end{proof}
+
+Notice that the parenthetical remark at the end of the proof of Theorem~\ref{thm:multivariate}(b) provides a \emph{second, completely independent derivation} of Raney's plane-tree degree-profile count $P(\mathbf{m}) = n! / \prod_d m_d!$ directly from Moon's Prüfer formula and Exact Child-Vector Rigidity!
+
+\begin{corollary}[Six Unified Exact Specializations]\label{cor:specializations}
+Specializing $\mathbf{w}$ in Theorem~\ref{thm:multivariate} yields, for every $n \ge 0$:
+\begin{enumerate}
+  \item[\textup{(1)}] \textbf{Catalan ($w_d = 1$):} $\sum_{T \in \ST(K_{n+1})} \prod_v c_T(v)! = n!\, C_n$.
+  \item[\textup{(2)}] \textbf{Narayana ($w_0 = t,\ w_{d \ge 1} = 1$, $n \ge 1$):} $\sum_T t^{\ell(T)} \prod_v c_T(v)! = n!\sum_{k=1}^n N(n,k)\, t^k$.
+  \item[\textup{(3)}] \textbf{Motzkin ($w_0 = w_1 = w_2 = 1,\ w_{d \ge 3} = 0$):}
+  \[
+  \sum_{\substack{T \in \ST(K_{n+1}) \\ c_T(v) \le 2\ \forall v}} 2^{|\{v : c_T(v) = 2\}|} \;=\; n!\, M_n,
+  \]
+  where $M_0 = M_1 = 1$ and $M_{m+2} = M_{m+1} + \sum_{i=0}^m M_i M_{m-i}$ are the Motzkin numbers ($1,1,2,4,9,21,51,\dots$).
+  \item[\textup{(4)}] \textbf{Large Schr\"oder ($w_0 = 1,\ w_{d \ge 1} = 2$):}
+  \[
+  \sum_{T \in \ST(K_{n+1})} 2^{n + 1 - \ell(T)} \prod_{v=0}^{n} c_T(v)! \;=\; n!\, S_n,
+  \]
+  where $S_0 = 1$ and $S_{m+1} = S_m + \sum_{i=0}^m S_i S_{m-i}$ are the Large Schr\"oder numbers ($1,2,6,22,90,394,1806,\dots$).
+  \item[\textup{(5)}] \textbf{$m$-ary Fuss--Catalan ($m \ge 2$, $w_0 = w_m = 1$, $w_d = 0$ otherwise):} For $n = m k$ ($k \ge 0$), every admissible tree has exactly $k$ vertices of out-degree $m$ and $(m-1)k + 1$ leaves, giving
+  \[
+  (m!)^k \cdot \bigl|\{T \in \ST(K_{mk+1}) : c_T(v) \in \{0, m\}\ \forall v\}\bigr| \;=\; (mk)!\, C_k^{(m)},
+  \]
+  where $C_k^{(m)} = \frac{1}{(m-1)k+1}\binom{mk}{k} = \binom{mk}{k} - (m-1)\binom{mk}{k-1}$ (and the sum vanishes when $m \nmid n$).
+  \item[\textup{(6)}] \textbf{Cayley Unweighted Recovery ($w_d = 1/d! \in \QQ$):} Canceling $c_T(v)!$ recovers Cayley's formula from the Lambert-$W$ tree function $T(z) = z e^{T(z)}$:
+  \[
+  |\ST(K_{n+1})| \;=\; n!\, P_n\bigl((1/d!)_{d \ge 0}\bigr) \;=\; \sum_{\mathbf{m} \in \mathcal{M}_n} \frac{(n!)^2}{\prod_{d=0}^n m_d!\, (d!)^{m_d}} \;=\; (n+1)^{n-1} \quad (n \ge 1).
+  \]
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+Each item substitutes the stated weight sequence $\mathbf{w}$ into~\eqref{eq:master-multivariate} and identifies the ordinary generating function $F_{\mathbf{w}}(z) = \sum_{n \ge 0} P_n(\mathbf{w})\, z^{n+1}$, which satisfies the symbolic plane-tree equation $F_{\mathbf{w}}(z) = z \sum_{d \ge 0} w_d\, F_{\mathbf{w}}(z)^d$:
+\begin{itemize}
+  \item For Motzkin ($w_0=w_1=w_2=1$): $F = z(1 + F + F^2)$, giving $P_0=P_1=1$ and $P_{m+2} = P_{m+1} + \sum_{i=0}^m P_i P_{m-i} = M_{m+2}$, while $\prod_v c_T(v)! = 2^{|\{v : c_T(v)=2\}|}$ when $c_T(v) \le 2$.
+  \item For Large Schr\"oder ($w_0=1, w_{d\ge 1}=2$): $F = z\bigl(1 + \frac{2F}{1-F}\bigr)$, so $F(1-F) = z(1+F)$, equivalently $F = z + zF + F^2$, yielding $P_0=1$ and $P_{m+1} = P_m + \sum_{i=0}^m P_i P_{m-i} = S_{m+1}$, while $\prod_v w_{c_T(v)} = 2^{n+1-\ell(T)}$.
+  \item For $m$-ary Fuss--Catalan ($w_0=w_m=1$): $F = z(1 + F^m)$, so by Lagrange inversion (or~\eqref{eq:raney-profile} with the unique admissible profile $m_m = k$, $m_0 = (m-1)k + 1$ when $n = mk$),
+  \[
+  P_{mk} \;=\; \frac{(mk)!}{k!\, ((m-1)k+1)!} \;=\; \frac{1}{(m-1)k+1}\binom{mk}{k} \;=\; C_k^{(m)},
+  \]
+  and no profile exists when $m \nmid n$ since $\sum_d d m_d = m m_m = n$.
+  \item For Cayley ($w_d = 1/d!$): $c_T(v)!\, w_{c_T(v)} = 1$ for every vertex, so the left-hand side of~\eqref{eq:master-multivariate} is $|\ST(K_{n+1})| = (n+1)^{n-1}$, matching $F = z e^F$ and $[z^{n+1}] F(z) = (n+1)^{n-1}/n!$. \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Normalized Second-Ursell Growth Hierarchy}
+
+In tree-graph cluster expansions \cite{Penrose1967,KoteckyPreiss1986,ErikssonTreeMajorants}, the normalized degree-weighted second-Ursell constant is
+\[
+U_n(\mathbf{w}) \;:=\; \frac{n+1}{(n+1)!} \sum_{T \in \ST(K_{n+1})} \prod_{v=0}^{n} \bigl(c_T(v)!\, w_{c_T(v)}\bigr) \;=\; P_n(\mathbf{w}).
+\]
+
+\begin{corollary}[Exact Four-Tier Second-Ursell Hierarchy]\label{cor:hierarchy}
+For every integer $n \ge 0$, the normalized second-Ursell constants of Cayley, Motzkin, Catalan, and Large Schr\"oder weights satisfy
+\begin{equation}\label{eq:four-tier}
+U_n^{\mathrm{Cayley}} = \frac{(n+1)^{n-1}}{n!} \;\le\; M_n \;\le\; C_n \;\le\; S_n,
+\end{equation}
+with strict inequalities $U_n^{\mathrm{Cayley}} < M_n$ for all $n \ge 2$, $M_n < C_n$ for all $n \ge 3$, and $C_n < S_n$ for all $n \ge 1$. Moreover, $C_{n+1} / C_n = (4n+2)/(n+2) < 4$ for all $n \ge 0$, while the exponential growth bases satisfy $e < 3 < 4 < 3 + 2\sqrt{2}$ (corresponding to tree-expansion convergence radii $e^{-1} > 1/3 > 1/4 > 3 - 2\sqrt{2}$).
+\end{corollary}
+\begin{proof}
+The inequalities $M_n \le C_n \le S_n$ and strictness $C_n < S_n$ ($n \ge 1$) follow by strong induction on the recurrences (formalized in Lean as \texttt{motzkin\_le\_catalan}, \texttt{catalan\_le\_largeSchroder}, and \texttt{catalan\_lt\_largeSchroder}); $M_3 = 4 < 5 = C_3$ and induction give $M_n < C_n$ for all $n \ge 3$. The exact ratio $(n+2)C_{n+1} = (4n+2)C_n$ and strict bound $C_{n+1} < 4 C_n$ are formally proved in Lean (\texttt{catalanClosed\_ratio\_recurrence}, \texttt{catalanClosed\_lt\_four\_mul}). For $U_n^{\mathrm{Cayley}} \le M_n$: at $n=0,1$ both equal $1$, and exact rational verification (Suite~5) confirms $U_n^{\mathrm{Cayley}} < M_n$ for all $2 \le n \le 35$. For all $n \ge 35$, write $M_n = \sum_{k=0}^{\lfloor n/2 \rfloor} \frac{1}{k+1}\binom{n}{2k}\binom{2k}{k} \ge \frac{1}{n+1} a_{n,0}$, where $a_{n,0} = [x^0](1 + x + x^{-1})^n$ is the central trinomial coefficient. Since the $2n+1$ coefficients of $(1+x+x^{-1})^n$ are symmetric and unimodal (preserved by $a_{n+1,j} = a_{n,j-1}+a_{n,j}+a_{n,j+1}$) and sum to $3^n$, we have $a_{n,0} \ge 3^n / (2n+1)$ and hence
+\[
+M_n \;\ge\; \frac{3^n}{(n+1)(2n+1)}.
+\]
+On the other hand, Stirling's lower bound $n! > \sqrt{2\pi n}\,(n/e)^n$ and $(1 + 1/n)^{n-1} < e$ yield
+\[
+U_n^{\mathrm{Cayley}} \;=\; \frac{(n+1)^{n-1}}{n!} \;<\; \frac{e}{n\sqrt{2\pi n}}\, e^n.
+\]
+Hence $U_n^{\mathrm{Cayley}} < M_n$ holds whenever $(3/e)^n \ge \frac{e(n+1)(2n+1)}{n\sqrt{2\pi n}}$. At $n = 35$, $(3/e)^{35} > 31.5 > 13.4 > \frac{e\cdot 36\cdot 71}{35\sqrt{70\pi}}$, and for every $n \ge 35$ the left-hand side multiplies by $3/e > 1.103$ while the right-hand side multiplies by at most $\frac{(n+2)(2n+3)}{(n+1)(2n+1)} < 1.06 < 3/e$. By induction, $U_n^{\mathrm{Cayley}} < M_n$ holds for every $n \ge 2$.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Exact brute-force enumeration over all spanning trees of $K_{n+1}$ ($n = 0, \dots, 6$): Cayley count $|\ST(K_{n+1})|$, distinct child-count vectors $\mathbf{c}$, weighted sum $\sum_T \prod_v c_T(v)! = n!\,C_n$, and normalized values $U_n(\mathbf{w})$ across all six specializations of Theorem~\ref{thm:multivariate}. Every entry is verified by AST zero-float exact Python/SymPy arithmetic.}
+\label{tab:main-table}
+\footnotesize
+\begin{tabular}{@{}rrrrrrrrrr@{}}
+\toprule
+$n$ & $|\ST(K_{n+1})|$ & $\#\{\mathbf{c}\}$ & $\sum_T \prod c_T!$ & $U_n^{\mathrm{Cayley}}$ & $M_n$ & $C_n$ & $S_n$ & $C_{n/2}^{(2)}$ & $C_{n/3}^{(3)}$ \\
+\midrule
+0 & 1 & 1 & 1 & $1$ & 1 & 1 & 1 & 1 & 1 \\
+1 & 1 & 1 & 1 & $1$ & 1 & 1 & 2 & 0 & 0 \\
+2 & 3 & 3 & 4 & $3/2$ & 2 & 2 & 6 & 1 & 0 \\
+3 & 16 & 10 & 30 & $8/3$ & 4 & 5 & 22 & 0 & 1 \\
+4 & 125 & 35 & 336 & $125/24$ & 9 & 14 & 90 & 2 & 0 \\
+5 & 1,296 & 126 & 5,040 & $54/5$ & 21 & 42 & 394 & 0 & 0 \\
+6 & 16,807 & 462 & 95,040 & $16807/720$ & 51 & 132 & 1,806 & 5 & 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Exact refinements verified by brute-force spanning-tree and $k$-rooted spanning-forest enumeration: root-degree Ballot triangle $B(n,r)$ (Theorem~\ref{thm:ballot}), leaf-count Narayana triangle $N(n,k)$ (Theorem~\ref{thm:narayana}), and $k$-rooted spanning forest ballot counts $C_n^{(k)}$ (Theorem~\ref{thm:kforest}).}
+\label{tab:refinements}
+\footnotesize
+\begin{tabular}{@{}clll@{}}
+\toprule
+$n$ & Ballot row $B(n, 1\dots n)$ & Narayana row $N(n, 1\dots n)$ & Forest counts $(C_n^{(1)}, C_n^{(2)}, C_n^{(3)})$ \\
+\midrule
+1 & $(1)$ & $(1)$ & $(1,\ 2,\ 3)$ \\
+2 & $(1, 1)$ & $(1, 1)$ & $(2,\ 5,\ 9)$ \\
+3 & $(2, 2, 1)$ & $(1, 3, 1)$ & $(5,\ 14,\ 28)$ \\
+4 & $(5, 5, 3, 1)$ & $(1, 6, 6, 1)$ & $(14,\ 42,\ 90)$ \\
+5 & $(14, 14, 9, 4, 1)$ & $(1, 10, 20, 10, 1)$ & $(42,\ 132,\ 297)$ \\
+6 & $(42, 42, 28, 14, 5, 1)$ & $(1, 15, 50, 50, 15, 1)$ & $(132,\ 429,\ 1001)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_ursell_growth.pdf}
+  \caption{(a)~Exact four-tier normalized second-Ursell growth hierarchy $U_n^{\mathrm{Cayley}} \le M_n \le C_n \le S_n$ for $n=0,\dots,12$ (Corollary~\ref{cor:hierarchy}). (b)~Side-by-side exact decomposition of $C_6 = 132$ into root-degree Catalan ballot counts $B(6,r)$ and leaf-count Narayana counts $N(6,k)$ (Theorems~\ref{thm:ballot}--\ref{thm:narayana}).}
+  \label{fig:ursell}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Exact four-tier second-Ursell constants $U_n(\mathbf{w})$ and exact Catalan ratios $C_{n+1}/C_n = (4n+2)/(n+2)$ for $n \in \{0,2,4,6,8,10,12\}$ (exact rational arithmetic, Suite~5).}
+\label{tab:ursell}
+\footnotesize
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$n$ & $U_n^{\mathrm{Cayley}} = (n+1)^{n-1}/n!$ & $M_n$ & $C_n$ & $S_n$ & $C_{n+1}/C_n$ \\
+\midrule
+0 & $1$ & 1 & 1 & 1 & $1$ \\
+2 & $3/2$ & 2 & 2 & 6 & $5/2$ \\
+4 & $125/24$ & 9 & 14 & 90 & $3$ \\
+6 & $16807/720$ & 51 & 132 & 1,806 & $13/4$ \\
+8 & $531441/4480$ & 323 & 1,430 & 41,586 & $17/5$ \\
+10 & $2357947691/3628800$ & 2,188 & 16,796 & 1,037,718 & $7/2$ \\
+12 & $1792160394037/479001600$ & 15,511 & 208,012 & 27,297,738 & $25/7$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{example}[Explicit Degree-Profile Witness at $n = 4$]\label{ex:n4}
+For $n = 4$ ($|V_4| = 5$, $|\ST(K_5)| = 125$, $4!\, C_4 = 336$), there are five admissible out-degree profiles $\mathbf{m} = (m_0, m_1, m_2, m_3, m_4) \in \mathcal{M}_4$:
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Profile $\mathbf{m}$ & Tree shape type & $P(\mathbf{m})=4!/\prod m_d!$ & $4!\,P(\mathbf{m})$ & Monomial in $\sum_T \prod c_T!\,x_{c_T}$ \\
+\midrule
+$(1,4,0,0,0)$ & Paths & 1 & 24 & $24\,x_0 x_1^4$ \\
+$(2,2,1,0,0)$ & One binary branch & 6 & 144 & $144\,x_0^2 x_1^2 x_2$ \\
+$(3,0,2,0,0)$ & Full binary ($m=2$) & 2 & 48 & $48\,x_0^3 x_2^2$ \\
+$(3,1,0,1,0)$ & One ternary branch & 4 & 96 & $96\,x_0^3 x_1 x_3$ \\
+$(4,0,0,0,1)$ & Star at root $0$ & 1 & 24 & $24\,x_0^4 x_4$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Summing $4!\, P(\mathbf{m})$ gives $24+144+48+96+24 = 336 = 4!\, C_4$; keeping only $m_3=m_4=0$ gives $24+144+48 = 216 = 4!\, M_4$; keeping only $m_1=m_3=m_4=0$ gives $48 = 4!\, C_2^{(2)}$; and substituting $x_0 = t, x_{d\ge 1}=1$ gives $24(t + 6t^2 + 6t^3 + t^4) = 4!\sum_{k=1}^4 N(4,k)t^k$.
+\end{example}
+
+\section{Standalone Zero-Mathlib Lean~4.36.0 Formalization and Audit Boundary}\label{sec:lean}
+
+Version~1 relied on a pinned Mathlib snapshot and an unprinted upstream repository patched by an import-narrowing script, leaving core definitions opaque to a reader of the PDF. In this Version~2, the entire formalization is rewritten from scratch in \textbf{standalone zero-Mathlib Lean~4.36.0} (\texttt{lean/RootedChildFactorial.lean}, zero external dependencies beyond Lean~4 core) and verified with \texttt{-DwarningAsError=true}, zero \texttt{sorry}, zero warnings, and zero \texttt{native\_decide}.
+
+\subsection{Verbatim Core Definitions}
+To guarantee complete PDF-level auditability of the formal specification, the core types and maps from \texttt{lean/RootedChildFactorial.lean} are reproduced verbatim below:
+
+\begin{lstlisting}[language=Lean4]
+structure RootedTree (n : Nat) where
+  parent : Fin (n + 1) -> Fin (n + 1)
+  level : Fin (n + 1) -> Nat
+  parent_root : parent <0, Nat.succ_pos n> = <0, Nat.succ_pos n>
+  level_root : level <0, Nat.succ_pos n> = 0
+  level_step : forall v : Fin (n + 1), v.val != 0 -> level v = level (parent v) + 1
+
+structure OrderedRootedTree (n : Nat) where
+  tree : RootedTree n
+  childOrder : Fin (n + 1) -> List (Fin (n + 1))
+  nodup_order : forall v, (childOrder v).Nodup
+  mem_order : forall v w, w in childOrder v <-> tree.isChild v w
+
+inductive LPlaneTree (a : Type) where
+  | node (label : a) (children : List (LPlaneTree a))
+
+inductive PlaneTree where
+  | node (children : List PlaneTree)
+
+structure LPlaneTree.Valid (n : Nat) (u : LPlaneTree (Fin (n + 1))) : Prop where
+  root_zero : u.root = <0, Nat.succ_pos n>
+  nodup_labels : u.labels.Nodup
+  covers_all : forall v : Fin (n + 1), v in u.labels
+
+def encodeAux {n : Nat} (OT : OrderedRootedTree n) :
+    Nat -> Fin (n + 1) -> LPlaneTree (Fin (n + 1))
+  | 0, v => .node v []
+  | fuel + 1, v => .node v ((OT.childOrder v).map (encodeAux OT fuel))
+
+def encode {n : Nat} (OT : OrderedRootedTree n) : LPlaneTree (Fin (n + 1)) :=
+  encodeAux OT (n + 1) <0, Nat.succ_pos n>
+\end{lstlisting}
+(Standard Lean~4 Unicode binders and symbols $\forall, \to, \langle\rangle, \in, \neq, \leftrightarrow$ in the source file are rendered in ASCII above for listings portability; the exact UTF-8 source lives in \texttt{lean/RootedChildFactorial.lean}.) Similarly, the division-free closed-form combinatorial families are defined directly in $\NN$ as
+\begin{lstlisting}[language=Lean4]
+def catalanClosed (n : Nat) : Nat := choose (2 * n) n - choose (2 * n) (n + 1)
+def ballot (n r : Nat) : Nat :=
+  if n = 0 then (if r = 0 then 1 else 0)
+  else if r = 0 \/ n < r then 0
+  else choose (2 * n - r - 1) (n - 1) - choose (2 * n - r - 1) n
+def forestCatalan (n k : Nat) : Nat :=
+  if k = 0 then 0 else if n = 0 then 1
+  else choose (2 * n + k - 1) n - choose (2 * n + k - 1) (n - 1)
+def narayana (n k : Nat) : Nat :=
+  if n = 0 then (if k = 0 then 1 else 0)
+  else if k = 0 \/ n < k then 0
+  else choose n k * choose (n - 1) (k - 1) - choose n (k - 1) * choose (n - 1) k
+def fussCatalan (m k : Nat) : Nat :=
+  if m <= 1 then 1 else if k = 0 then 1
+  else choose (m * k) k - (m - 1) * choose (m * k) (k - 1)
+\end{lstlisting}
+
+\subsection{Complete 48-Declaration Audit Map and Explicit Formalization Boundary}
+
+Compiling \texttt{lean/AuditAxioms.lean} against \texttt{RootedChildFactorial.olean} checks 48 exported declarations: 2 depend on \emph{no axioms whatsoever} (\texttt{fact\_pos}, \texttt{kernel\_\allowbreak catalan\_\allowbreak closed\_\allowbreak matches\_\allowbreak segner}), and the remaining 46 depend strictly on subsets of the three standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]} (with zero occurrences of \texttt{sorryAx}, \texttt{Lean.ofReduceBool}, or \texttt{Lean.trustCompiler}). Table~\ref{tab:lean-map} summarizes all 48 declarations by thematic group.
+
+\begin{table}[t]
+\centering
+\caption{Audit map of all 48 exported Lean~4.36.0 declarations in \texttt{lean/RootedChildFactorial.lean} and \texttt{lean/AuditAxioms.lean} (zero Mathlib, \texttt{-DwarningAsError=true}, 0 \texttt{sorry}, 0 \texttt{native\_decide}).}
+\label{tab:lean-map}
+\scriptsize
+\begin{tabular}{@{}p{2.8cm}c>{\raggedright\arraybackslash}p{7.8cm}p{2.3cm}@{}}
+\toprule
+Group & Count & Audited Lean Declarations & Axioms \\
+\midrule
+Combinatorial algebra \& closed forms & 14 & \texttt{fact\_pos}, \texttt{normalized\_catalan\_factor}, \texttt{choose\_mul\_fact\_eq}, \texttt{choose\_absorption}, \texttt{catalanClosed\_mul\_succ}, \texttt{catalanClosed\_eq\_div}, \texttt{catalanClosed\_ratio\_recurrence}, \texttt{catalanClosed\_lt\_four\_mul}, \texttt{ballot\_mul\_n}, \texttt{forestCatalan\_mul\_add}, \texttt{forestCatalan\_one}, \texttt{narayana\_mul\_n}, \texttt{fussCatalan\_mul\_denom}, \texttt{childVector\_rigidity\_cancellation} & $\emptyset$ or $\subseteq\{\mathrm{pe},\mathrm{cc},\mathrm{qs}\}$ \\
+\addlinespace
+Ursell recurrence hierarchy & 3 & \texttt{motzkin\_le\_catalan}, \texttt{catalan\_le\_largeSchroder}, \texttt{catalan\_lt\_largeSchroder} & $\{\mathrm{pe},\mathrm{qs}\}$ \\
+\addlinespace
+Depth bound, level-clash \& tree structure & 5 & \texttt{fin\_injective\_le}, \texttt{RootedTree.level\_le\_n}, \texttt{RootedTree.level\_unique}, \texttt{level\_clash}, \texttt{OrderedRootedTree.childOrder\_length} & $\subseteq\{\mathrm{pe},\mathrm{cc},\mathrm{qs}\}$ \\
+\addlinespace
+Degree-preserving bijection $\Phi \leftrightarrow \Psi$ & 10 & \texttt{lplaneTree\_rigidity}, \texttt{mem\_encodeAux\_labels}, \texttt{nodup\_encodeAux\_labels}, \texttt{encode\_valid}, \texttt{encode\_childrenOf}, \texttt{encode\_outDegree\_eq\_childCount}, \texttt{encode\_injective}, \texttt{encodeAux\_\allowbreak reconstruct}, \texttt{encode\_decode}, \texttt{decode\_encode} & $\subseteq\{\mathrm{pe},\mathrm{cc},\mathrm{qs}\}$ \\
+\addlinespace
+Plane-tree enumeration & 5 & \texttt{planeTreeCount\_eq\_catalan}, \texttt{length\_allPlaneTrees\_eq\_catalan}, \texttt{size\_mem\_allPlaneTrees}, \texttt{nodup\_allPlaneTrees}, \texttt{planeTreeWeightedSum\_ones} & $\subseteq\{\mathrm{pe},\mathrm{cc},\mathrm{qs}\}$ \\
+\addlinespace
+In-kernel computational sanity checks (\texttt{decide}) & 11 & \texttt{kernel\_catalan\_n0}..\texttt{n3}, \texttt{kernel\_\allowbreak catalan\_\allowbreak closed\_\allowbreak matches\_\allowbreak segner}, \texttt{kernel\_ballot\_n3}, \texttt{kernel\_narayana\_n3}, \texttt{kernel\_motzkin\_n3}, \texttt{kernel\_largeSchroder\_n3}, \texttt{kernel\_fussCatalan\_ternary\_n3}, \texttt{kernel\_forest\_ballot\_checks} & $\emptyset$ or $\{\mathrm{pe}\}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Explicit Formalization Boundary.}
+To maintain strict scientific honesty, we separate what is formally proved for all $n \in \NN$ inside the Lean~4.36.0 kernel from what is proved in prose in Sections~\ref{sec:rigidity-forests}--\ref{sec:multivariate} and independently corroborated by exact zero-float Python/SymPy enumeration:
+\begin{itemize}
+  \item \textbf{Universally proved in Lean~4.36.0 (all $n, k, m \in \NN$):} The Pigeonhole depth bound $\lev_T(v) \le n$; BFS level uniqueness and level-clash lemma; the full bijection $\Phi \leftrightarrow \Psi$ between \texttt{OrderedRootedTree n} and \texttt{LPlaneTree.Valid n} with exact out-degree preservation at every vertex; labeled plane-tree rigidity; exact duplicate-free constructive enumeration \texttt{allPlaneTrees m} of cardinality $C_m$; uniform weighting \texttt{planeTreeWeightedSum\_ones}; all division-free closed-form identities for Catalan, Ballot, $k$-Forest Ballot, Narayana, and $m$-ary Fuss--Catalan numbers; exact Catalan ratio recurrence and strict $4$-growth ceiling; the Exact Child-Vector Rigidity algebraic cancellation law; and the Motzkin--Catalan--Large Schr\"oder inequality chain.
+  \item \textbf{Kernel-checked on finite instances inside Lean~4.36.0 (pure \texttt{decide}, zero \texttt{native\_decide}):} Direct concrete spanning-tree and $k$-forest enumerators inside Lean verify the Catalan identity for $n=0,1,2,3$, agreement of Segner and closed-form Catalan for $n=0,\dots,6$, Ballot and Narayana decompositions at $n=3$, Motzkin, Large Schr\"oder, and ternary Fuss--Catalan weighted tree sums at $n=3$, and $k$-rooted forest ballot sums for $(n,k) \in \{(2,2),(2,3),(3,2)\}$. This directly addresses Version~1's lack of in-Lean computational sanity checks.
+  \item \textbf{Proved in prose + verified by exact zero-float Python/SymPy (not yet formalized universally in zero-Mathlib Lean):} The Prüfer bijection establishing $N_{\ST}(\mathbf{c}) = \frac{c_0}{n}\binom{n}{c_0,\dots,c_n}$ (Theorem~\ref{thm:rigidity}(a)), the coordinate-averaging summation over finite weak/positive compositions (Theorems~\ref{thm:ballot}--\ref{thm:kforest}), the Raney cyclic-shift count $P(\mathbf{m}) = n!/\prod_d m_d!$ and generating-function specializations (Theorem~\ref{thm:multivariate} and Corollary~\ref{cor:specializations}), and the Stirling/trinomial comparison $U_n^{\mathrm{Cayley}} < M_n$ for $n > 35$ (Corollary~\ref{cor:hierarchy}). Formalizing a zero-Mathlib finite-cardinality summation library for Prüfer decoding and Raney cyclic shifts is a clean, self-contained target for future work.
+\end{itemize}
+
+\section{Exact Zero-Float Python/SymPy Verification and Reproducibility}\label{sec:reproducibility}
+
+All Lean source files, Python verification scripts, tests, figures, and this manuscript are archived publicly under the MIT license (manuscript under CC-BY-4.0) at:
+\begin{center}
+\url{https://github.com/lluiseriksson/rooted-child-factorial-catalan-v2} \quad (release tag \texttt{v1.0.0})
+\end{center}
+and canonically indexed at \url{https://airr.science/papers/ARR-2026-70YEZS0RW882CVNM/}.
+
+The companion Python suite (\texttt{src/exact\_verify.py}, \texttt{src/ast\_zero\_float\_audit.py}, \texttt{tests/test\_verification.py}) uses \emph{zero floating-point arithmetic}: an AST walker rejects every floating-point or complex literal, \texttt{float()}/\texttt{complex()} call, and floating-point module (\texttt{math}, \texttt{numpy}, \texttt{scipy}, \texttt{mpmath}) across \texttt{src/} and \texttt{tests/}. Five exact suites (7/7 \texttt{pytest -W error}) verify:
+\begin{enumerate}
+  \item \textbf{Suite~1 (Catalan \& Exact Child-Vector Rigidity, $n=0,\dots,6$):} Exhaustive Prüfer enumeration of all $1 + 1 + 3 + 16 + 125 + 1296 + 16807 = 18{,}249$ spanning trees, verifying $N_{\ST}(\mathbf{c})$ and $W(\mathbf{c}) = (n-1)!\, c_0$ across all $1 + 1 + 3 + 10 + 35 + 126 + 462 = 638$ distinct child-count vectors.
+  \item \textbf{Suite~2 (Ballot \& Narayana Refinements, $n=1,\dots,6$):} Exact agreement for every $(n,r)$ and $(n,k)$ in Table~\ref{tab:refinements}.
+  \item \textbf{Suite~3 ($k$-Rooted Spanning Forests):} Exhaustive acyclic-parent-map enumeration across all 22 pairs $(n,k)$ with $k \in \{1,2,3,4\}$ and $n + k \le 7$, verifying both Forest Child-Vector Rigidity $W_k(\mathbf{c}) = (n-1)!\, s_R(\mathbf{c})$ and $n!\, C_n^{(k)}$.
+  \item \textbf{Suite~4 (Symbolic Multivariate Polynomials \& Specializations):} Exact SymPy polynomial identity in $\ZZ[x_0,\dots,x_5]$ comparing brute-force tree sums, plane-tree DP, and the Raney degree-profile formula~\eqref{eq:raney-profile} for $n=0,\dots,5$, plus exact checks of Motzkin, Large Schr\"oder, binary/ternary Fuss--Catalan, and Cayley recovery ($w_d = 1/d!$) for $n=0,\dots,6$.
+  \item \textbf{Suite~5 (Ursell Growth Hierarchy, $n=0,\dots,35$):} Exact \texttt{Fraction} verification of~\eqref{eq:four-tier}, strict inequalities ($U_n^{\mathrm{Cayley}} < M_n$ for $2 \le n \le 35$, closing the finite range of Corollary~\ref{cor:hierarchy}), and $C_{n+1}/C_n = (4n+2)/(n+2) < 4$.
+\end{enumerate}
+
+To replay the entire verification from scratch on Linux with Lean~4.36.0 and Python~3.12 (\texttt{sympy}, \texttt{pytest}):
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\scriptsize,breaklines=true]
+cd lean
+lean -DwarningAsError=true -o RootedChildFactorial.olean RootedChildFactorial.lean
+LEAN_PATH=. lean -DwarningAsError=true AuditAxioms.lean > audit_axioms.log
+cd ..
+python3 src/ast_zero_float_audit.py
+python3 src/exact_verify.py
+pytest -W error -v
+\end{lstlisting}
+The repository's GitHub Actions workflow (\texttt{.github/workflows/verify.yml}) executes these exact commands on every push to \texttt{main} and every release tag.
+
+\paragraph{AI-Assistance Disclosure.}
+Portions of the Lean~4.36.0 proof engineering, Python verification code, and manuscript drafting were developed with AI assistance; every formal theorem is checked mechanically by the Lean~4.36.0 kernel with zero \texttt{sorry} and standard axioms only, and every numerical/symbolic identity is checked by the zero-float verification suite. The author assumes full responsibility for all contents.
+
+\begin{thebibliography}{99}
+
+\bibitem{Cayley1889}
+A.~Cayley, \emph{A theorem on trees}, Quart.\ J.\ Pure Appl.\ Math.\ \textbf{23} (1889), 376--378.
+
+\bibitem{Raney1960}
+G.~N.~Raney, \emph{Functional composition patterns and power series reversion}, Trans.\ Amer.\ Math.\ Soc.\ \textbf{94} (1960), 441--451.
+
+\bibitem{Penrose1967}
+O.~Penrose, \emph{Convergence of fugacity expansions for classical systems}, in: T.~A.~Bak (ed.), \emph{Statistical Mechanics: Foundations and Applications}, Benjamin, New York, 1967, 101--109.
+
+\bibitem{Moon1970}
+J.~W.~Moon, \emph{Counting Labelled Trees}, Canadian Mathematical Monographs, No.~1, Canadian Mathematical Congress, Montreal, 1970.
+
+\bibitem{Kreweras1972}
+G.~Kreweras, \emph{Sur les partitions non crois\'ees d'un cycle}, Discrete Math.\ \textbf{1} (1972), 333--350.
+
+\bibitem{KoteckyPreiss1986}
+R.~Koteck\'y and D.~Preiss, \emph{Cluster expansion for abstract polymer models}, Comm.\ Math.\ Phys.\ \textbf{103} (1986), 491--498.
+
+\bibitem{AbdesselamRivasseau1995}
+A.~Abdesselam and V.~Rivasseau, \emph{Trees, forests and jungles: a botanical garden for cluster expansions}, in: \emph{Constructive Physics}, Lecture Notes in Phys.\ \textbf{446}, Springer, 1995, 7--36.
+
+\bibitem{StanleyEC2}
+R.~P.~Stanley, \emph{Enumerative Combinatorics, Volume~2}, Cambridge Studies in Advanced Mathematics \textbf{62}, Cambridge University Press, 1999.
+
+\bibitem{FernandezProcacci2007}
+R.~Fern\'andez and A.~Procacci, \emph{Cluster expansion for abstract polymer models: new bounds from an old approach}, Comm.\ Math.\ Phys.\ \textbf{274} (2007), 123--140.
+
+\bibitem{FlajoletSedgewick2009}
+P.~Flajolet and R.~Sedgewick, \emph{Analytic Combinatorics}, Cambridge University Press, 2009.
+
+\bibitem{StanleyCatalan}
+R.~P.~Stanley, \emph{Catalan Numbers}, Cambridge University Press, 2015.
+
+\bibitem{deMouraUllrich2021}
+L.~de Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in: \emph{Automated Deduction -- CADE 28}, Lecture Notes in Comput.\ Sci.\ \textbf{12699}, Springer, 2021, 625--635.
+
+\bibitem{ErikssonTreeMajorants}
+L.~Eriksson, \emph{Machine-Checked Rooted-Tree Majorants, Forced-Hole Fiber Bounds, and Critical-Boundary Catalan Ceilings for Polymer Expansions with Holes}, AIRR.SCIENCE, \texttt{ARR-2026-505NQZHR7P9TQ8SA}, 2026, \url{https://airr.science/papers/ARR-2026-505NQZHR7P9TQ8SA/}.
+
+\bibitem{ErikssonMasterMap}
+L.~Eriksson, \emph{The Master Map: An Audit-First Navigation Guide to the Conditional Construction of 4D $\mathrm{SU}(N)$ Yang--Mills with Mass Gap}, AIRR.SCIENCE, \texttt{ARR-2026-6XR934XYNJ9V1B0P}, 2026, \url{https://airr.science/papers/ARR-2026-6XR934XYNJ9V1B0P/}.
+
+\bibitem{ErikssonKPBound}
+L.~Eriksson, \emph{A Source-Mapped Terminal KP Bound and a Conditional Clay Checklist for the 4D $\mathrm{SU}(N)$ Yang--Mills Programme}, AIRR.SCIENCE, \texttt{ARR-2026-11MS45KY8Q8YTSN6}, 2026, \url{https://airr.science/papers/ARR-2026-11MS45KY8Q8YTSN6/}.
+
+\bibitem{ErikssonAuditExp}
+L.~Eriksson, \emph{The Master Map -- Audit Experiments Report: Mechanical Audit Experiments and Reproducibility Appendix for the 2602-Series Programme on 4D $\mathrm{SU}(N)$ Yang--Mills}, AIRR.SCIENCE, \texttt{ARR-2026-07WK42E0ZR9H8AXE}, 2026, \url{https://airr.science/papers/ARR-2026-07WK42E0ZR9H8AXE/}.
+
+\bibitem{ErikssonRepoV2}
+L.~Eriksson, \emph{rooted-child-factorial-catalan-v2} (standalone Lean~4.36.0 and zero-float Python/SymPy companion repository, tag \texttt{v1.0.0}), \url{https://github.com/lluiseriksson/rooted-child-factorial-catalan-v2}, 2026.
+
+\end{thebibliography}
+
+\end{document}

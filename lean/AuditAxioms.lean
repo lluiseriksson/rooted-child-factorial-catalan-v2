@@ -1,0 +1,52 @@
+import RootedChildFactorial
+
+open RootedChildFactorial
+
+#print axioms fact_pos
+#print axioms normalized_catalan_factor
+#print axioms choose_mul_fact_eq
+#print axioms choose_absorption
+#print axioms catalanClosed_mul_succ
+#print axioms catalanClosed_eq_div
+#print axioms catalanClosed_ratio_recurrence
+#print axioms catalanClosed_lt_four_mul
+#print axioms ballot_mul_n
+#print axioms forestCatalan_mul_add
+#print axioms forestCatalan_one
+#print axioms narayana_mul_n
+#print axioms fussCatalan_mul_denom
+#print axioms childVector_rigidity_cancellation
+#print axioms motzkin_le_catalan
+#print axioms catalan_le_largeSchroder
+#print axioms catalan_lt_largeSchroder
+#print axioms fin_injective_le
+#print axioms RootedTree.level_le_n
+#print axioms RootedTree.level_unique
+#print axioms level_clash
+#print axioms OrderedRootedTree.childOrder_length
+#print axioms lplaneTree_rigidity
+#print axioms mem_encodeAux_labels
+#print axioms nodup_encodeAux_labels
+#print axioms encode_valid
+#print axioms encode_childrenOf
+#print axioms encode_outDegree_eq_childCount
+#print axioms encode_injective
+#print axioms encodeAux_reconstruct
+#print axioms encode_decode
+#print axioms decode_encode
+#print axioms planeTreeCount_eq_catalan
+#print axioms length_allPlaneTrees_eq_catalan
+#print axioms size_mem_allPlaneTrees
+#print axioms nodup_allPlaneTrees
+#print axioms planeTreeWeightedSum_ones
+#print axioms kernel_catalan_n0
+#print axioms kernel_catalan_n1
+#print axioms kernel_catalan_n2
+#print axioms kernel_catalan_n3
+#print axioms kernel_catalan_closed_matches_segner
+#print axioms kernel_ballot_n3
+#print axioms kernel_narayana_n3
+#print axioms kernel_motzkin_n3
+#print axioms kernel_largeSchroder_n3
+#print axioms kernel_fussCatalan_ternary_n3
+#print axioms kernel_forest_ballot_checks

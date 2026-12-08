@@ -1,0 +1,2157 @@
+AIRR.SCIENCE · ARR-2026-70YEZS0RW882CVNM v2 [Combinatorics] 2026-12-08
+
+Refined Child-Factorial Bijections, Exact
+Child-Vector Rigidity, and Multivariate
+Tree-Expansion Identities over Spanning Trees and
+Forests of the Complete Graph
+Lluis Eriksson
+Independent Researcher, Östersund, Sweden
+editor@airr.science
+
+December 8, 2026
+
+(ARR-2026-70YEZS0RW882CVNM, Version 2)
+
+Abstract
+Let Kn+1 be the complete graph on Vn = {0, 1, . . . , n} for any integer n ≥ 0, and for a
+spanning tree T ∈ ST(Kn+1 ) rooted at 0, let cT (v) denoteP
+the number ofQchildren of vertex v.
+n
+Version 1 of this record proved the single scalar identity T ∈ST(Kn+1 ) v=0 cT (v)! = n! Cn
+via a proof sketch backed by an external Mathlib snapshot and an external upstream repository. This completely self-contained Version 2 resolves every mathematical, expositional, and
+verification gap of Version 1, eliminates all external Mathlib and repository dependencies,
+and develops a unified bijective and algebraic theory of child-factorial weights over spanning
+trees and k-rooted spanning forests of the complete graph.
+Our main contributions are fivefold. First, we establish for all n ≥ 0 a complete, gap-free
+∼
+degree-profile-preserving bijection Φ : OrdST(Kn+1 ) −
+→ Ln between ordered rooted spanning
+trees and root-0 vertex-labeled plane trees, proving the exact depth bound levelT (v) ≤ n via
+the Pigeonhole Principle, the depth-free breadth-first level-clash uniqueness lemma, explicit
+left and right inverses Ψ◦Φ = id and Φ◦Ψ = id, and exact preservation outdeg(Φ(T, L), v) =
+cT (v) at every vertex. Second, we prove an Exact Child-Vector Rigidity Law: for every n ≥ 1
+and every weakQ
+composition c = (c0 , . . . , cn ) of n, multiplying the Prüfer tree count NST (c) =
+n
+n
+c0
+by
+v=0 cv ! cancels every multinomial denominator identically, yielding W (c) =
+n c0 ,...,cn
+(n − 1)! c0 , independent of (c1 , . . . , cn ). Third, summing W (c) over slices
+P yieldsQimmediate
+closed-form derivations of the exact root-degree Catalan ballot triangle cT (0)=r v cT (v)! =
+P
+Q
+n! B(n, r), the exact leaf-count Narayana refinement ℓ(T )=k v cT (v)! = n! N (n, k), and
+P
+Q
+(k)
+the exact k-rooted spanning forest ballot law F ∈Fn,k v cF (v)! = n! Cn on Kn+k with
+
+(k)
+2n+k−1
+k
+Cn = n+k
+. Fourth, solving the multivariate problem
+n
+P Q left open in Version 1, we
+establish the Master Multivariate Child-Weight Theorem T v cT (v)! wcT (v) = n! Pn (w) =
+2
+P
+Q md
+Q(n!)
+m
+d wd , unifying Catalan (wd = 1), Motzkin (w0 = w1 = w2 = 1), Large
+d
+
+md !
+
+Schröder (w0 = 1, wd≥1 = 2), m-ary Fuss–Catalan (w0 = wm = 1), and unweighted
+Cayley trees (wd = 1/d!) within a single four-tier second-Ursell growth hierarchy UnCayley ≤
+Mn ≤ Cn ≤ Sn . Fifth, we provide a standalone zero-Mathlib Lean 4.36.0 formalization
+(48 audited declarations, -DwarningAsError=true, 0 sorry, 0 warnings, 0 native_decide,
+axioms strictly within [propext, Classical.choice, Quot.sound], including 11 in-kernel
+computational cross-checks) and an AST-audited zero-float exact rational Python/SymPy
+verification suite (5 suites, 7/7 pytest -W error) in a public MIT repository.
+
+1
+
+Introduction, Classical Context, and Revision Scope
+
+Weighted sums over spanning trees of the complete graph Kn+1 sit at the crossroads of
+enumerative combinatorics and mathematical physics. On the combinatorial side, Cayley’s
+1
+
+enumeration |ST(Kn+1 )| = (n + 1)n−1 [1], Moon’s degree-constrained spanning-tree counts [4],
+Raney’s cyclic-shift lemma [2], and the correspondence between ordered trees, Dyck paths,
+and Catalan, Narayana, Motzkin, Schröder, and Fuss–Catalan families [5, 8, 11, 10] form
+a classical core. On the analytic side, Penrose’s tree-graph identity [3] and Kotecký–Preiss
+cluster expansions [6] bound connected Ursell coefficients by sums over rooted spanning trees;
+subsequent tree-graph refinements by Abdesselam–Rivasseau [7] and Fernández–Procacci [9]
+control convergence radii through exact tree-weight majorants.
+
+1.1
+
+Historical Motivation and Strict Scope Boundary
+
+In the author’s earlier audit-first programme on four-dimensional SU(N ) Yang–Mills lattice
+cluster expansions [14, 15, 16], the exact normalization constant of a factorially weighted
+spanning-tree sum took the form
+X
+n+1
+Un =
+(n + 1)! T ∈ST(K
+
+n+1
+
+n
+Y
+
+1
+2n
+cT (v)! = Cn =
+,
+n
++
+1
+n
+v=0
+)
+!
+
+(1)
+
+and the related companion study [13] employs the scalar Catalan identity (1) as one auxiliary
+lemma inside an analysis of polymer expansions with excluded regions (holes) on (Z/LZ)d
+(proving forced-hole fiber bounds, two-rate leaf peeling, Steiner superadditivity, and criticalboundary Catalan ceilings). The present Version 2 makes no claim about Yang–Mills theory or
+polymer models with holes: it is a completely self-contained work in enumerative combinatorics
+and formal verification, focused on the general bijective, child-vector, k-forest, and multivariate
+child-weight structure of spanning trees of Kn+1 and Kn+k .
+
+1.2
+
+Honest Positioning Against Classical Literature
+
+Version 1 of this manuscript remarked that no prior published bijective treatment of (1) was
+known to the author. That phrasing overstated mathematical novelty and is explicitly retracted
+here. Identifying a rooted spanning tree equipped with linear orderings of every child set with
+a vertex-labeled plane tree is classical in the theory of species and symbolic combinatorics
+[8, 11, 10], and the scalar identity (1) follows in two lines from the exponential generating
+P
+function (EGF) of root-0 labeled plane trees: letting P (z) = n≥0 |Ln!n | z n+1 be the shifted EGF,
+removing the root 0 yields an ordered sequence of vertex-labeled plane subtrees whose labels
+partition {1, . . . , n}, giving the functional equation
+√
+X
+1 − 1 − 4z
+z
+Cn z n+1 ,
+P (z) =
+=⇒ P (z) =
+=
+1 − P (z)
+2
+n≥0
+whence |Ln | = n! Cn immediately.
+What is substantively valuable—and forms the genuine contribution of this Version 2—is
+the unified synthesis and machine-verified formalization of five structural layers beyond the
+two-line EGF derivation:
+1. Exact Child-Vector Rigidity (Theorem 4.1): Passing from global sums to a fixed
+Q
+vertex-by-vertex child-count vector c = (c0 , . . . , cn ), the child-factorial weight nv=0 cv!
+n
+cancels every multinomial denominator in Moon’s Prüfer formula NST (c) = cn0 c0 ,...,c
+,
+n
+leaving the remarkably simple invariant W (c) = (n − 1)! c0 independent of (c1 , . . . , cn ).
+2. Unified Refinements and k-Rooted Forests (Theorems 4.3, 4.4, 4.5): Integrating
+W (c) over constant-c0 slices, constant-leaf-count slices, and k-rooted spanning forests
+Fn,k on Kn+k yields the exact Catalan ballot triangle n! B(n, r), the Narayana refinement
+(k)
+n! N (n, k), and the k-fold ballot convolution n! Cn via one elementary symmetry principle
+(average value of a coordinate over weak or positive compositions).
+2
+
+3. Master Multivariate Child-Weight Theorem and Four-Tier Ursell Hierarchy
+(Theorem 5.1 and Corollary 5.3): Resolving the multivariate problem deferred
+P Q
+in Version 1, degree-profile preservation of Φ yields T v cT (v)! wcT (v) = n! Pn (w) =
+P
+
+m
+
+Q(n!)
+d
+
+2
+
+md
+d wd , simultaneously recovering Catalan, Motzkin, Large Schröder, m-
+
+Q
+
+md !
+
+ary Fuss–Catalan, and unweighted Cayley counts (wd = 1/d!), and proving the exact
+normalized second-Ursell hierarchy UnCayley ≤ Mn ≤ Cn ≤ Sn .
+4. Complete Resolution of Every Version 1 Gap and Slip: We align all theorems
+uniformly to n ≥ 0 (including n = 0), prove the termination depth bound levelT (v) ≤ n
+from scratch, fix the Version 1 off-by-one prose slip in the plane-tree recurrence (Pm+1
+counts (m + 2)-node trees), make all reconstruction preconditions explicit, and replace all
+proof sketches with complete arguments.
+5. Transparent Standalone Zero-Mathlib Lean 4.36.0 + AST Zero-Float Python
+Verification: Eliminating Version 1’s opaque Mathlib snapshot, upstream repository, and
+import-narrowing patch, we print all core Lean definitions verbatim in Section 6, verify 48
+audited Lean declarations (-DwarningAsError=true, 0 sorry, 0 native_decide) including 11 in-kernel computational cross-checks, and corroborate every table and polynomial
+identity with an AST-audited zero-float Python/SymPy suite (7/7 pytest -W error).
+
+2
+
+Rooted Spanning Trees, Depth Bounds, and the DegreeProfile-Preserving Bijection
+
+Fix an integer n ≥ 0 and let Vn = {0, 1, . . . , n} with distinguished root 0.
+Definition 2.1 (Rooted Spanning Tree via Parent Map and Level Witness). A rooted spanning
+tree of Kn+1 rooted at 0 is a pair T = (pT , levelT ) consisting of a parent map pT : Vn → Vn and
+a breadth-first level function levelT : Vn → N satisfying:
+(R1) pT (0) = 0 and levelT (0) = 0;
+(R2) for every v ∈ Vn \ {0}, levelT (v) = levelT (pT (v)) + 1.
+The children and child count of v ∈ Vn are
+chT (v) = {w ∈ Vn \ {0} : pT (w) = v},
+
+cT (v) = |chT (v)|.
+
+We denote the set of rooted spanning trees of Kn+1 by ST(Kn+1 ).
+Remark 2.2 (Equivalence with Undirected
+Spanning Trees and Level-Clash Uniqueness). Every
+Vn 
+undirected spanning tree E ⊆ 2 rooted at 0 defines a unique parent map pE (taking the unique
+neighbor of w ̸= 0 on the unique path from w to 0) and unique BFS distance levelE (w) satisfying
+(R1)–(R2). Conversely, given (pT , levelT ) satisfying (R1)–(R2), let ET = {{w, pT (w)} : w ∈
+̸ pT (w) for all w ̸= 0, and no two distinct w1 =
+̸ w2 ∈ Vn \ {0} can
+Vn \ {0}}. By (R2), w =
+produce the same undirected edge {w1 , pT (w1 )} = {w2 , pT (w2 )}: otherwise pT (w1 ) = w2 and
+pT (w2 ) = w1 , giving
+levelT (w1 ) = levelT (w2 ) + 1
+
+and levelT (w2 ) = levelT (w1 ) + 1,
+
+an arithmetic contradiction (level-clash lemma, formalized as level_clash). Hence |ET | = n.
+Moreover, iterating pT strictly decreases levelT by 1 at each step until reaching levelT (x) = 0,
+which forces x = 0 by (R2); thus (Vn , ET ) is connected on n + 1 vertices with n edges, hence
+a spanning tree. Finally, by induction on d = levelT1 (v), any two level functions satisfying
+(R1)–(R2) for the same parent map coincide (RootedTree.level_unique). Thus Definition 2.1
+is in canonical bijection with undirected spanning trees of Kn+1 for every n ≥ 0 (including
+n = 0, where ST(K1 ) is a singleton with cT (0) = 0).
+3
+
+Lemma 2.3 (Exact Depth Bound). For every n ≥ 0, every T ∈ ST(Kn+1 ), and every v ∈ Vn ,
+levelT (v) ≤ n.
+(0)
+
+(k+1)
+
+Proof. Define the k-fold parent iterate pT (v) = v and pT
+on k ≤ levelT (v) using (R2),
+(k)
+
+levelT pT (v) + k = levelT (v)
+
+
+(k)
+
+(v) = pT (pT (v)). By induction
+
+(0 ≤ k ≤ levelT (v)).
+
+(2)
+
+(k)
+
+Consider the map f : {0, 1, . . . , levelT (v)} → Vn given by f (k) = pT (v). If f (a) = f (b) for
+0 ≤ a, b ≤ levelT (v), then applying levelT and (2) gives levelT (v) − a = levelT (v) − b, so a = b.
+Thus f is an injection from a set of size levelT (v) + 1 into Vn of size n + 1. By the Pigeonhole
+Principle (fin_injective_le), levelT (v) + 1 ≤ n + 1, i.e., levelT (v) ≤ n.
+Lemma 2.3 closes the omitted well-foundedness bound noted in Version 1: the recursion
+measure (n + 1) − levelT (v) strictly decreases in N along every parent-to-child edge v → w
+because levelT (w) = levelT (v) + 1 ≤ n < n + 1.
+Definition 2.4 (Ordered Rooted Spanning Trees and Root-0 Labeled Plane Trees).
+1.
+An ordered rooted spanning tree on Vn is a pair (T, L) ∈ OrdST(Kn+1 ) where
+T ∈ ST(Kn+1 ) and L : Vn → List(Vn ) assigns to each v ∈ Vn a duplicate-free list L(v)
+whose set of entries equals chT (v). In particular, |L(v)| = cT (v), so the fiber over a fixed
+Q
+T ∈ ST(Kn+1 ) has exact cardinality nv=0 cT (v)!.
+2. A vertex-labeled plane tree over an alphabet A is a single-constructor inductive rose tree
+u = node(a, [u1 , . . . , ud ]) carrying a root label a ∈ A and a finite ordered list of labeled
+plane subtrees u1 , . . . , ud (empty if u is a leaf). Its root-first preorder label list is defined
+recursively by labels(node(a, [u1 , . . . , ud ])) = a :: labels(u1 ) ++ · · · ++ labels(ud ).
+3. Let Ln denote the set of labeled plane trees u over Vn satisfying three validity invariants:
+(i) root(u) = 0; (ii) labels(u) is duplicate-free (Nodup); and (iii) every v ∈ Vn occurs in
+labels(u).
+4. For any labeled plane tree u = node(a, [u1 , . . . , ud ]) and x ∈ A, define the direct child-label
+list recursively by
+[root(t) : t ∈ cs]
+
+flatMapt∈cs childrenOf(t, x)
+
+(
+
+childrenOf(node(a, cs), x) =
+
+if a = x,
+if a ̸= x,
+
+and set outdeg(u, x) = |childrenOf(u, x)|.
+For (T, L) ∈ OrdST(Kn+1 ), define the fuel-bounded encoding Φaux
+T,L : N × Vn →
+LPlaneTree(Vn ) by
+Φaux
+T,L (0, v) = node(v, []),
+
+aux
+Φaux
+T,L (f + 1, v) = node v, map (ΦT,L (f, ·)) (L(v)) ,
+
+
+
+and set Φ(T, L) := Φaux
+T,L (n + 1, 0).
+Proposition 2.5 (Subtree Labels, Duplicate-Freeness, and Child-Order Recovery). Let (T, L) ∈
+OrdST(Kn+1 ), v ∈ Vn , and f ≥ n − levelT (v). Then:
+(k)
+
+(a) w ∈ labels Φaux
+T,L (f, v) if and only if there exists k ∈ N with k ≤ n − levelT (v), pT (w) = v,
+and levelT (w) = levelT (v) + k.
+
+
+(b) The list labels Φaux
+T,L (f, v) is duplicate-free.
+
+
+aux
+(c) For every w ∈ labels Φaux
+T,L (f, v) , childrenOf ΦT,L (f, v), w = L(w).
+
+
+
+
+
+4
+
+Proof. We proceed by induction on f .
+Base case f = 0: Since n − levelT (v) ≤ 0 and levelT (v) ≤ n by Lemma 2.3, we have
+levelT (v) = n. Thus Φaux
+T,L (0, v) = node(v, []) has label list [v] (clearly duplicate-free). For (a),
+(0)
+
+k ≤ n − levelT (v) = 0 forces k = 0 and w = pT (w) = v. For (c), w = v, and L(v) must be
+empty because any c ∈ L(v) = chT (v) would satisfy levelT (c) = n + 1, contradicting Lemma 2.3;
+hence childrenOf(node(v, []), v) = [] = L(v).
+Inductive step f → f + 1: For any c ∈ L(v) = chT (v), we have levelT (c) = levelT (v) + 1 ≤ n,
+so n − levelT (c) ≤ f and the inductive hypothesis applies to (f, c).
+• For (a): if w = v, take k = 0. If w ∈ labels(Φaux
+T,L (f, c)) for some c ∈ L(v), the inductive
+(k)
+
+hypothesis gives k ≤ n − levelT (c) with pT (w) = c and levelT (w) = levelT (c) + k. Using
+(k+1)
+(k)
+(k+1)
+the identity pT
+(w) = pT (pT (w)) (proved by induction on k), we obtain pT
+(w) =
+pT (c) = v, levelT (w) = levelT (v) + (k + 1), and k + 1 ≤ n − levelT (v). Conversely, if
+(k′ +1)
+(k′ )
+pT
+(w) = v and levelT (w) = levelT (v) + k ′ + 1, set c := pT (w). By (2), levelT (c) =
+(k′ +1)
+levelT (w) − k ′ = levelT (v) + 1 ≥ 1, so c ̸= 0 (as levelT (0) = 0) and pT (c) = pT
+(w) = v,
+aux
+hence c ∈ chT (v) = L(v), and the inductive hypothesis places w ∈ labels(ΦT,L (f, c)).
+• For (b): the root label v cannot lie in any child’s subtree Φaux
+T,L (f, c), because by (a) every
+w in that subtree satisfies levelT (w) = levelT (c) + k = levelT (v) + 1 + k > levelT (v), ruling
+out w = v. Each child subtree is duplicate-free by induction. Finally, for two distinct
+children c1 ̸= c2 in the duplicate-free list L(v), if some w belonged to both subtrees, then
+(a) would give k1 , k2 with levelT (w) = levelT (v) + 1 + k1 = levelT (v) + 1 + k2 , forcing
+(k )
+(k )
+k1 = k2 , whence c1 = pT 1 (w) = pT 2 (w) = c2 , a contradiction.
+aux
+• For (c): if w = v, then childrenOf(Φaux
+T,L (f + 1, v), v) = map(root ◦ ΦT,L (f, ·))(L(v)) = L(v)
+since root(Φaux
+If w ̸= v, then w lies in labels(Φaux
+T,L (f, x)) = x.
+T,L (f, c)) for a
+′
+unique c ∈ L(v) by (b). For every other c′ ∈ L(v), w ∈
+/ labels(Φaux
+T,L (f, c )), so
+′
+childrenOf(Φaux
+T,L (f, c ), w) = [] (by structural induction on labeled trees). Thus the
+flatMap collapses to childrenOf(Φaux
+T,L (f, c), w) = L(w) by induction.
+∼
+
+Theorem 2.6 (Degree-Profile-Preserving Bijection Φ : OrdST(Kn+1 ) −
+→ Ln ). For every n ≥ 0,
+the map Φ : OrdST(Kn+1 ) → Ln is a bijection with explicit inverse Ψ : Ln → OrdST(Kn+1 )
+satisfying:
+(i) Φ(T, L) ∈ Ln , and childrenOf(Φ(T, L), v) = L(v) for every v ∈ Vn ;
+(ii) Exact degree-profile preservation: outdeg(Φ(T, L), v) = cT (v) for every v ∈ Vn ;
+(iii) Ψ(Φ(T, L)) = (T, L) for all (T, L) ∈ OrdST(Kn+1 ), and Φ(Ψ(u)) = u for all u ∈ Ln .
+Proof. (i)–(ii) Forward validity and degree preservation. Take v = 0 and f = n + 1 ≥
+n−levelT (0) in Proposition 2.5. Immediately root(Φ(T, L)) = 0 and labels(Φ(T, L)) is duplicate(k)
+free. For every w ∈ Vn , taking k = levelT (w) ≤ n in (2) gives levelT (pT (w)) = 0, hence
+(k)
+pT (w) = 0 by (R2), so w ∈ labels(Φ(T, L)) by Proposition 2.5(a). Thus Φ(T, L) ∈ Ln .
+Part (c) of Proposition 2.5 yields childrenOf(Φ(T, L), v) = L(v), and taking lengths yields
+outdeg(Φ(T, L), v) = |L(v)| = cT (v) because L(v) is a duplicate-free listing of chT (v).
+Injectivity of Φ. If Φ(T1 , L1 ) = Φ(T2 , L2 ), then L1 (v) = childrenOf(Φ(T1 , L1 ), v) =
+childrenOf(Φ(T2 , L2 ), v) = L2 (v) for all v ∈ Vn . For any w ̸= 0, w ∈ L1 (pT1 (w)) = L2 (pT1 (w)) =
+chT2 (pT1 (w)), forcing pT2 (w) = pT1 (w), while pT1 (0) = 0 = pT2 (0). By uniqueness of levels
+(Remark 2.2), levelT1 = levelT2 , so (T1 , L1 ) = (T2 , L2 ).
+Explicit inverse Ψ and surjectivity. Given u ∈ Ln , structural induction on any duplicatefree labeled plane tree u (exists_parent_and_depth and childrenOf_parent_unique) shows
+that:
+5
+
+(a) Ordered Rooted Spanning Tree (T, L)
+
+(b) Labeled Plane Tree u = Φ(T, L) ∈ 3
+
+(c) Rigidity: Shape × Permutation
+
+Root 0, c = (2, 1, 0, 0)
+
+Preserves outDegree(u, v) = cT(v)
+
+Unlabeled shape (C3 = 5 shapes)
+
+0
+
+0
+
+∙
+
+order
+
+1
+
+2
+
+Φ⟶
+⟵Ψ
+
+1
+
+2
+
+≅
+
+∙
+
+∙
+
+∙
+3
+
+3
+Preorder labels: [0, 1, 3, 2] (3! = 6 perms)
+
+L(0) = [1, 2], L(1) = [3], L(2) = L(3) = []
+
+node 0 [node 1 [node 3 []], node 2 []]
+
+Child-vector law: W(2, 1, 0, 0) = (3 − 1)! ⋅ 2 = 4
+
+Figure 1: The degree-profile-preserving bijection Φ ↔ Ψ on K4 (n = 3) for child-count vector
+c = (2, 1, 0, 0): (a) an ordered rooted spanning tree (T, L) ∈ OrdST(K4 ), (b) its root-0 labeled
+plane tree u = Φ(T, L) ∈ L3 with outdeg(u, v) = cT (v), and (c) rigid decomposition into an
+unlabeled shape (C3 = 5 shapes) and a root-0 preorder label permutation (3! = 6 choices),
+alongside the Exact Child-Vector Rigidity count W (2, 1, 0, 0) = (3 − 1)! · 2 = 4.
+• Every label y ∈ labels(u) has a unique structural depth depthOf(u, y) ∈ N, with
+depthOf(u, root(u)) = 0.
+• Every non-root label y ̸= root(u) has a unique structural parent p = parentOf(u, y) ∈
+labels(u) such that y ∈ childrenOf(u, p) and depthOf(u, y) = depthOf(u, p) + 1.
+• Each list childrenOf(u, v) is duplicate-free (nodup_childrenOf) and never contains
+root(u) = 0 (root_not_mem_childrenOf).
+Define Ψ(u) := (Tu , Lu ) by setting pTu (0) = 0, pTu (w) = parentOf(u, w) for w ̸= 0, levelTu (v) =
+depthOf(u, v), and Lu (v) = childrenOf(u, v). By the three properties above, (Tu , Lu ) ∈
+OrdST(Kn+1 ) with w ∈ Lu (v) ⇐⇒ w ̸= 0 ∧ pTu (w) = v.
+To prove Φ(Ψ(u)) = u, we prove the explicit general reconstruction lemma (encodeAux_
+reconstruct, resolving the omitted preconditions of Version 1): for any (T, L) ∈ OrdST(Kn+1 ),
+any duplicate-free labeled plane tree s over Vn whose labels satisfy L(x) = childrenOf(s, x) for
+all x ∈ labels(s), and any fuel f ≥ n − levelT (root(s)) + 1,
+Φaux
+T,L (f, root(s)) = s.
+Proof by structural induction on s = node(a, cs): since f ≥ 1, write f = f ′ + 1. At the root,
+L(a) = childrenOf(s, a) = [root(t) : t ∈ cs]. Thus
+′
+aux ′
+Φaux
+T,L (f + 1, a) = node a, [ΦT,L (f , root(t)) : t ∈ cs] .
+
+
+
+For each t ∈ cs, labels(t) is duplicate-free (being a sublist of labels(s)), root(t) ∈ L(a) =
+chT (a) implies levelT (root(t)) = levelT (a) + 1 ≤ n so f ′ ≥ n − levelT (root(t)) + 1, and
+for every x ∈ labels(t) we have x ̸= a and x lies in no other subtree of cs, so L(x) =
+′
+childrenOf(s, x) = childrenOf(t, x). By structural induction, Φaux
+T,L (f , root(t)) = t for every
+′
+t ∈ cs, giving Φaux
+T,L (f + 1, a) = s.
+Applying this lemma to (Tu , Lu ) = Ψ(u), s = u, and f = n + 1 ≥ n − levelTu (0) + 1 yields
+Φ(Ψ(u)) = u. Finally, Ψ(Φ(T, L)) = (T, L) follows immediately from injectivity of Φ applied to
+Φ(Ψ(Φ(T, L))) = Φ(T, L).
+
+6
+
+3
+
+Rigidity, Plane-Tree Enumeration, and the Base Catalan
+Identity
+
+Let Pm denote the set of unlabeled plane trees (single-constructor inductive type node(cs) with
+cs ∈ List(PlaneTree)) having exactly m + 1 nodes, so that Pm := |Pm | counts (m + 1)-node
+trees for every m ≥ 0.
+Proposition 3.1 (Rigidity and Exact Enumeration of Pm and Ln ). (a) Rigidity: Every labeled plane tree u is uniquely determined by its underlying unlabeled shape shape(u) and
+its root-first preorder label list labels(u).
+(b) Catalan enumeration of Pm : For every m ≥ 0, Pm = Cm , where C0 = 1 and Cm+1 =
+Pm
+2m+2
+1
+i=0 Ci Cm−i = m+2 m+1 .
+(c) Cardinality of Ln : For every n ≥ 0, |Ln | = n! Cn .
+Proof. (a) Rigidity. We prove the stronger prefix-invariant statement (lplaneTree_rigidity_
+aux): if shape(u) = shape(v) and labels(u) ++ r1 = labels(v) ++ r2 , then u = v and r1 = r2 .
+Write u = node(a, cs) and v = node(b, ds). Comparing heads of the label lists gives a = b;
+comparing shapes gives map shape cs = map shape ds, so cs and ds have the same length and
+matching shapes elementwise. Inducting along the child lists peels off each matching subtree
+pair (t, w) together with its exact preorder slice, concluding cs = ds and r1 = r2 . Setting
+r1 = r2 = [] gives rigidity.
+(b) Exact Catalan recurrence (fixing Version 1’s off-by-one prose slip). For m = 0, the
+unique 1-node plane tree is node([]), so P0 = 1 = C0 . For any m ≥ 0, a plane tree t = node(t1 ::
+cs′ ) ∈ Pm+1 has m + 2 ≥ 2 nodes, hence a non-empty child list with a first subtree t1 and
+remaining root-tree trest = node(cs′ ). Since |t| = |t1 |+|trest | = m+2 with |t1 | ≥ 1 and |trest | ≥ 1,
+writing |t1 | = i + 1 and |trest | = j + 1 gives i, j ≥ 0 with i + j = m, t1 ∈ Pi , and trest ∈ Pj .
+Conversely, prepending any t1 ∈ Pi to the child list of any node(cs′ ) ∈ Pm−i uniquely recovers a
+tree in Pm+1 (distinct indices i ̸= i′ yield distinct first-child sizes i + 1 ̸= i′ + 1). Thus Pm+1 ∼
+=
+Fm
+Pm
+i=0 (Pi × Pm−i ), yielding Pm+1 =
+i=0 Pi Pm−i = Cm+1 (explicitly constructed and proved
+duplicate-free in Lean as allPlaneTrees, size_mem_allPlaneTrees, nodup_allPlaneTrees,
+and length_allPlaneTrees_eq_catalan).
+(c) Cardinality of Ln . By (a), the map u 7→ (shape(u), labels(u)) is a bijection between Ln
+and Pn × Perm0 (Vn ), where Perm0 (Vn ) consists of all permutations of {0, 1, . . . , n} beginning
+with 0 (each shape of size n + 1 can be populated uniquely in preorder by any such list). Since
+|Pn | = Cn and |Perm0 (Vn )| = n!, we conclude |Ln | = n! Cn .
+Corollary 3.2 (Rooted Child-Factorial Catalan Identity, All n ≥ 0). For every integer n ≥ 0,
+X
+
+n
+Y
+
+cT (v)! = n! Cn ,
+
+and equivalently
+
+T ∈ST(Kn+1 ) v=0
+
+X
+n+1
+(n + 1)! T ∈ST(K
+
+n
+Y
+
+cT (v)! = Cn .
+
+n+1 ) v=0
+
+Proof. By Definition 2.4(1), Theorem 2.6, and Proposition 3.1(c),
+X
+
+n
+Y
+
+cT (v)! = |OrdST(Kn+1 )| = |Ln | = n! Cn .
+
+T ∈ST(Kn+1 ) v=0
+
+Multiplying by (n + 1)/(n + 1)! = 1/n! (since (n + 1)! = (n + 1)n! and n! > 0) yields the
+normalized identity for all n ≥ 0 (including n = 0, where 1 = 0! · C0 ).
+
+7
+
+4
+
+Exact Child-Vector Rigidity, Ballot/Narayana Refinements,
+and k-Rooted Spanning Forests
+
+While Section 3 recovers the global Catalan identity (1), fixing the vertex-by-vertex child-count
+vector reveals a much sharper exact invariance law that simultaneously produces ballot numbers,
+Narayana numbers, and k-rooted spanning forest generalizations.
+Theorem 4.1 (Exact Child-Vector Rigidity Law). Fix n ≥ 1 and let c = (c0 , c1 , . . . , cn ) ∈ Nn+1
+P
+be any weak composition of n (i.e., nv=0 cv = n). Let
+NST (c) = {T ∈ ST(Kn+1 ) : (cT (0), . . . , cT (n)) = c} ,
+
+W (c) =
+
+X
+
+n
+Y
+
+cT (v)!.
+
+T ∈ST(Kn+1 ) v=0
+cT =c
+
+Then:
+(a) NST (c) = 0 if c0 = 0, and for every c0 ≥ 1,
+(n − 1)!
+c0
+n
+Q
+NST (c) =
+=
+.
+(c0 − 1)! nv=1 cv !
+n c0 , c1 , . . . , cn
+!
+
+(3)
+
+(b) For every weak composition c of n (including c0 = 0),
+W (c) = NST (c)
+
+n
+Y
+
+cv ! = (n − 1)! c0 .
+
+(4)
+
+v=0
+
+In particular, the child-factorial weighted sum over trees with exact child-count vector
+c depends solely on the root child count c0 , completely independent of how n − c0 is
+distributed among (c1 , . . . , cn ).
+Proof. (a) Every spanning tree on n + 1 ≥ 2 vertices has degree degT (0) = cT (0) ≥ 1 at the
+root 0, and degree degT (v) = cT (v) + 1 at every non-root vertex v ∈ {1, . . . , n} (accounting for
+its unique parent edge plus its cT (v) child edges). Under the classical Prüfer bijection between
+ST(Kn+1 ) and sequences in Vnn−1 [4], each vertex v ∈ Vn appears exactly degT (v) − 1 times
+in the Prüfer code. Thus vertex 0 appears c0 − 1 times and each v ∈ {1, . . . , n} appears cv
+times. The number of words of length n
+− 1 with these exact multiplicities is the multinomial
+
+(n−1)!
+n
+c0
+Qn
+coefficient (c −1)!
+=
+.
+(For n = 1, c0 = 1, c1 = 0 gives 0!/(0! 0!) = 1.)
+n c0 ,c1 ,...,cn
+c !
+0
+
+v=1 v
+
+(b) If c0 = 0, both sides of (4) equal 0. If c0 ≥ 1, multiplying (3) by nv=0 cv ! = c0 (c0 −
+Qn
+1)! v=1 cv ! cancels every factorial in the denominator identically (formalized algebraically in
+Lean as childVector_rigidity_cancellation):
+W (c) =
+
+Q
+
+n
+Y
+(n − 1)!
+Qn
+· c0 (c0 − 1)!
+cv ! = (n − 1)! c0 .
+(c0 − 1)! v=1 cv !
+v=1
+
+Remark 4.2 (Alternative Three-Line Proof of Corollary 3.2). Summing (4) over all 2n
+n
+weak compositions c = (c0 , . . . , cn ) of n into n + 1 non-negative parts immediately recovers
+Corollary 3.2: by coordinate symmetry, the average value of c0 over all weak compositions of n
+n
+into n + 1 parts is n+1
+, so
+
+
+2n
+n
+W (c) = (n − 1)!
+n
++
+1
+n
+c
+
+X
+
+!
+
+= n! Cn .
+
+More importantly, the exact same coordinate-averaging principle evaluates arbitrary linear
+slices of c.
+8
+
+Theorem 4.3 (Exact Root-Degree Catalan Ballot Triangle Refinement). For every n ≥ 1 and
+every root child count 1 ≤ r ≤ n,
+n
+Y
+
+X
+
+cT (v)! = n! B(n, r),
+
+(5)
+
+T ∈ST(Kn+1 ) v=0
+cT (0)=r
+
+− 2n−r−1
+where B(n, r) = nr 2n−r−1
+= 2n−r−1
+is the (n, r)-th Catalan ballot triangle number,
+n−1
+n
+n−1
+Pn
+with r=1 B(n, r) = Cn .
+
+
+
+
+
+
+Proof. Fix c0 = r ∈ {1, . . . , n}. The remaining n coordinates (c1 , . . . , cn ) ∈ Nn range freely over
+all weak compositions of n − r into n parts, of which there are (n−r)+n−1
+= 2n−r−1
+. By
+n−1
+n−1
+Theorem 4.1(b), every such composition contributes (n − 1)! r, giving
+n
+Y
+
+2n − r − 1
+cT (v)! = (n − 1)! r
+n−1
+c (0)=r v=0
+X
+
+!
+
+T
+
+The division-free identity n
+(ballot_mul_n).
+
+2n−r−1
+−
+n−1
+
+2n−r−1
+n
+
+r 2n − r − 1
+= n!
+n
+n−1
+
+!
+
+= n! B(n, r).
+
+= r 2n−r−1
+is formally proved in Lean
+n−1
+
+
+Theorem 4.4 (Exact Leaf-Count Narayana Refinement). For T ∈ ST(Kn+1 ) (n ≥ 1), let
+ℓ(T ) = |{v ∈ Vn : cT (v) = 0}| be the number of leaves (vertices with no children). For every
+1 ≤ k ≤ n,
+n
+Y
+
+X
+
+cT (v)! = n! N (n, k),
+
+(6)
+
+T ∈ST(Kn+1 ) v=0
+ℓ(T )=k
+n
+n
+n−1
+where N (n, k) = n1 nk k−1
+= nk n−1
+is the (n, k)-th Narayana number, satisfying
+− k−1
+k
+Pk−1
+n
+N (n, k) = N (n, n + 1 − k) and k=1 N (n, k) = Cn .
+
+
+
+
+
+
+
+
+
+
+
+
+
+Proof.
+Since n ≥ 1, the root 0 has c0 ≥ 1, so the k leaves are a k-element subset of {1, . . . , n}
+
+( nk choices). For each choice of leaf set, the remaining n + 1 − k coordinates (consisting of c0
+together with the n − k non-leaf vertices in {1, . . . , n}) range over all positive compositions of n
+n−1
+into n + 1 − k parts, of which there are n−k
+= n−1
+k−1 . By symmetry among the n + 1− k positive
+n−1
+n
+coordinates, the sum of c0 over all such positive compositions equals n+1−k
+k−1 . Summing
+Theorem 4.1(b) therefore gives
+n
+X Y
+
+n
+n
+n−1
+.
+cT (v)! = (n − 1)!
+k
+n
++
+1
+−
+k
+k
+−
+1
+ℓ(T )=k v=0
+!
+
+!
+
+n
+n−1
+n
+n!
+n
+Since (n + 1 − k) k−1
+= (k−1)!(n−k)!
+= n n−1
+k−1 , we have n+1−k k−1 = k−1 , and therefore
+
+
+
+n
+X Y
+
+n
+cT (v)! = (n − 1)!
+k
+ℓ(T )=k v=0
+
+
+
+!
+
+
+
+!
+
+n
+k−1
+
+1 n
+= n! ·
+n k
+
+!
+
+!
+
+n
+k−1
+
+n
+The
+division-free
+determinantal identity N (n, k) = nk n−1
+k−1 − k−1
+
+
+n
+n
+k k−1 is formally proved in Lean (narayana_mul_n).
+
+
+
+4.1
+
+
+
+
+
+ n−1
+k
+
+= n! N (n, k).
+satisfying n N (n, k) =
+
+Generalization to k-Rooted Spanning Forests of Kn+k
+
+Now fix integers k ≥ 1 and n ≥ 0, and partition the vertex set of Kn+k into k designated roots
+R = {0, 1, . . . , k − 1} and n non-root vertices U = {k, . . . , n + k − 1}. Let Fn,k denote the set of
+k-rooted spanning forests of Kn+k —acyclic spanning subgraphs with k connected components,
+each containing exactly one root in R (equivalently, acyclic parent maps pF : U → R ∪ U ). For
+each v ∈ R ∪ U , let cF (v) = |{w ∈ U : pF (w) = v}|.
+9
+
+Theorem 4.5 (Exact k-Rooted Spanning Forest Ballot Law and Forest Rigidity). For every
+k ≥ 1 and n ≥ 0:
+(a) Forest Child-Vector Rigidity (n ≥ 1): For any weak composition c = (c0 , . . . , cn+k−1 ) of
+P
+n, let sR (c) = k−1
+the number of forests
+r=0 cr be the total number of root children. Then
+
+sR (c)
+n
+F ∈ Fn,k with child-count vector c is NF (c) = n c0 ,...,cn+k−1 , and consequently
+Wk (c) :=
+
+Y
+X n+k−1
+F ∈Fn,k
+cF =c
+
+cF (v)! = (n − 1)! sR (c).
+
+v=0
+
+(b) Exact k-Forest Ballot Convolution (all n ≥ 0):
+X n+k−1
+Y
+F ∈Fn,k
+(k)
+
+cF (v)! = n! Cn(k) ,
+
+(7)
+
+v=0
+
+
+(k)
+2n+k−1
+(for n ≥ 1, and C0 = 1). Setting
+− 2n+k−1
+n
+n−1
+(1)
+(r)
+k = 1 recovers Corollary 3.2 (Cn = Cn ), and for 1 ≤ r ≤ n we have B(n, r) = Cn−r .
+
+where Cn
+
+k 2n+k−1
+= n+k
+=
+n
+
+
+
+Proof. (a) Contracting the root set R into a single super-root 0∗ maps any forest F ∈ Fn,k
+with root child counts (c0 , . . . , ck−1 ) to a spanning tree T ∗ ∈ ST(Kn+1 ) whose root 0∗ has
+P
+∗
+sR = k−1
+r=0 cr children; conversely, splitting the sR child subtrees of0 into k labeled subsets of
+sR
+sizes c0 , . . . , ck−1 assigns each subset to its root r ∈ R in c0 ,...,ck−1 ways. Multiplying (3) for
+
+sR
+T ∗ by c0 ,...,c
+cancels sR ! cleanly:
+k−1
+sR
+(n − 1)!
+sR !
+n
+=
+NF (c) =
+· Qk−1
+.
+Qn+k−1
+n c0 , . . . , cn+k−1
+(sR − 1)! v=k cv !
+r=0 cr !
+!
+
+Multiplying by n+k−1
+cv ! cancels every factorial in the denominator, yielding Wk (c) = (n −
+v=0
+1)! sR (c).
+(k)
+(b) For n = 0, F0,k consists of the unique edgeless forest on k roots, giving 1 = 0! · C0 . For
+
+Pk−1
+n ≥ 1, summing Wk (c) = (n − 1)! r=0 cr over all 2n+k−1
+weak compositions of n into n + k
+n
+non-negative parts uses coordinate symmetry: each of the k root coordinates has average value
+n
+kn
+n+k , so the average of sR is n+k , giving
+Q
+
+X n+k−1
+Y
+F ∈Fn,k
+
+v=0
+
+kn 2n + k − 1
+cF (v)! = (n − 1)!
+n+k
+n
+
+!
+
+= n! Cn(k) .
+
+Equivalently, Φ generalizes bijectively to map ordered k-rooted forests onto k-tuples of labeled
+plane trees rooted at (0, . . . , k−1) whose non-root labels partition U , counted by n! [z n ](C(z))k =
+
+(k)
+(k)
+(1)
+n! Cn by Raney’s lemma [2]. The division-free identities (n+k)Cn = k 2n+k−1
+and Cn = Cn
+n
+are formally proved in Lean (forestCatalan_mul_add, forestCatalan_one).
+
+5
+
+Master Multivariate Child-Weight Theorem and Classical
+Specializations
+
+Version 1 deferred the evaluation of multivariate weights v wcT (v) to future work. Because
+Theorem 2.6(ii) preserves the exact out-degree of every single vertex, the multivariate theorem
+follows cleanly and unifies six classical combinatorial families.
+Q
+
+10
+
+Theorem 5.1 (Master Multivariate Child-Weight Theorem). Let R be any commutative ring
+(e.g., Z, Q, or the polynomial ring Z[x0 , x1 , . . . ]) and let w = (w0 , w1 , w2 , . . . ) be an arbitrary
+sequence of weights in R. For every n ≥ 0, define the weighted plane-tree sum
+Pn (w) :=
+
+X Y
+
+woutdeg(t,v) .
+
+t∈Pn v∈t
+
+Then:
+(a) Bijective Master Identity:
+n
+Y
+
+X
+
+cT (v)! wcT (v)
+
+
+
+= n! Pn (w).
+
+(8)
+
+T ∈ST(Kn+1 ) v=0
+
+(b) Exact Degree-Profile (Raney–Kreweras) Expansion: Let Mn be the set of degree-profile
+P
+P
+vectors m = (m0 , m1 , . . . , mn ) ∈ Nn+1 satisfying nd=0 md = n + 1 and nd=0 d md = n.
+Then the number
+of unlabeled plane trees in Pn with exact out-degree profile m is P (m) =
+n+1 
+1
+n!
+Q
+, and
+n
+n+1 m0 ,...,mn =
+m !
+d
+
+d=0
+
+n
+Y
+
+X
+
+cT (v)! wcT (v)
+
+=
+
+
+
+T ∈ST(Kn+1 ) v=0
+
+X
+
+n
+(n!)2 Y
+wdmd .
+d=0 md ! d=0
+
+Qn
+m∈Mn
+
+Proof. (a) By Definition 2.4(1), each T ∈ ST(Kn+1 ) has exactly
+all sharing the same multiset of child counts {cT (v)}nv=0 . Hence
+X
+
+n
+Y
+
+cT (v)! wcT (v)
+
+T ∈ST(Kn+1 ) v=0
+
+
+
+=
+
+n
+Y
+
+X
+
+(T,L)∈OrdST(Kn+1 ) v=0
+
+(9)
+
+v=0 cT (v)! child orderings L,
+
+Qn
+
+wcT (v) =
+
+n
+X Y
+
+woutdeg(u,v) ,
+
+u∈Ln v=0
+
+where the second equality applies Theorem 2.6(ii) (outdeg(Φ(T, L), v) = cT (v) for every v ∈
+Vn ). Under the rigidity bijection Ln ∼
+= Pn × Perm0 (Vn ) of Proposition 3.1(a), the product
+Q
+w
+depends
+only
+on
+the
+unlabeled
+shape shape(u) ∈ Pn , and each shape carries
+v outdeg(u,v)
+exactly n! root-0 preorder labelings, yielding (8).
+(b) For n = 0, M0 = {(1)} gives 0!2 /1! · w0 = w0 . For n ≥ 1, the exact count P (m) =
+n+1
+1
+n+1 m0 ,...,mn of unlabeled plane trees with out-degree profile m ∈ Mn is classical by Raney’s
+cyclic-shift lemma [2, 8]: encoding an unlabeled plane tree in preorder by its sequence of
+P
+out-degrees (d0 , d1 , . . . , dn ) places Pn in bijection with sequences (d0 , . . . , dn ) having ni=0 (di −
+Pr
+1) = −1 and every proper prefix sum i=0 (di − 1) ≥ 0 (0 ≤ r < n); among the m0n+1
+,...,mn
+distinct permutations of a multiset with profile m (every cyclic shift is distinct because
+gcd(n + 1, −1) = 1), Raney’s lemma selects a unique cyclic shift per orbit of size n + 1.
+Q
+Multiplying P (m) = n!/ d md ! by n! gives (9). (Alternatively, (9) follows directly from
+(n+1)!
+Theorem 4.1(b) by summing (n − 1)! c0 over all Q
+weak compositions with profile m: their
+m !
+d
+
+d
+
+2
+(n+1)!
+n
+n
+, giving (n − 1)! · n+1
+·Q
+average root coordinate is n+1
+= Q(n!)m ! !)
+m
+!
+d
+d
+d
+d
+
+Notice that the parenthetical remark at the end of the proof of Theorem 5.1(b) provides a
+second, completely independent derivation of Raney’s plane-tree degree-profile count P (m) =
+Q
+n!/ d md ! directly from Moon’s Prüfer formula and Exact Child-Vector Rigidity!
+Corollary 5.2 (Six Unified Exact Specializations). Specializing w in Theorem 5.1 yields, for
+every n ≥ 0:
+(1) Catalan (wd = 1):
+
+P
+
+T ∈ST(Kn+1 )
+
+v cT (v)! = n! Cn .
+
+Q
+
+(2) Narayana (w0 = t, wd≥1 = 1, n ≥ 1):
+
+ℓ(T ) Q c (v)! = n! Pn
+k
+T t
+v T
+k=1 N (n, k) t .
+
+P
+
+11
+
+(3) Motzkin (w0 = w1 = w2 = 1, wd≥3 = 0):
+2|{v:cT (v)=2}| = n! Mn ,
+
+X
+T ∈ST(Kn+1 )
+cT (v)≤2 ∀v
+
+where M0 = M1 = 1 and Mm+2 = Mm+1 +
+(1, 1, 2, 4, 9, 21, 51, . . . ).
+
+Pm
+
+i=0 Mi Mm−i are the Motzkin numbers
+
+(4) Large Schröder (w0 = 1, wd≥1 = 2):
+2n+1−ℓ(T )
+
+X
+
+n
+Y
+
+cT (v)! = n! Sn ,
+
+v=0
+
+T ∈ST(Kn+1 )
+
+where S0 = 1 and Sm+1 = Sm +
+(1, 2, 6, 22, 90, 394, 1806, . . . ).
+
+Pm
+
+i=0 Si Sm−i
+
+are the Large Schröder numbers
+
+(5) m-ary Fuss–Catalan (m ≥ 2, w0 = wm = 1, wd = 0 otherwise): For n = mk (k ≥ 0),
+every admissible tree has exactly k vertices of out-degree m and (m − 1)k + 1 leaves, giving
+(m)
+
+(m!)k · {T ∈ ST(Kmk+1 ) : cT (v) ∈ {0, m} ∀v} = (mk)! Ck
+(m)
+
+where Ck
+
+,
+
+mk
+mk
+mk
+1
+= (m−1)k+1
+k = k − (m − 1) k−1 (and the sum vanishes when m ∤ n).
+
+
+
+
+
+
+
+(6) Cayley Unweighted Recovery (wd = 1/d! ∈ Q): Canceling cT (v)! recovers Cayley’s
+formula from the Lambert-W tree function T (z) = zeT (z) :
+|ST(Kn+1 )| = n! Pn (1/d!)d≥0
+
+
+
+=
+
+X
+
+(n!)2
+= (n + 1)n−1
+md
+m
+!
+(d!)
+d
+d=0
+
+Qn
+m∈Mn
+
+(n ≥ 1).
+
+Proof. Each item substitutes the stated weight sequence w into (8) and identifies the ordinary
+P
+generating function Fw (z) = n≥0 Pn (w) z n+1 , which satisfies the symbolic plane-tree equation
+P
+Fw (z) = z d≥0 wd Fw (z)d :
+• For Motzkin (w0 = w1 = w2 = 1): F = z(1 + F + F 2 ), giving P0 = P1 = 1 and
+P
+Q
+|{v:cT (v)=2}| when c (v) ≤ 2.
+Pm+2 = Pm+1 + m
+T
+i=0 Pi Pm−i = Mm+2 , while
+v cT (v)! = 2
+2F
+• For Large Schröder (w0 = 1, wd≥1 = 2): F = z 1 + 1−F
+, so F (1 − F ) = z(1 + F ),
+P
+equivalently F = z + zF + F 2 , yielding P0 = 1 and Pm+1 = Pm + m
+i=0 Pi Pm−i = Sm+1 ,
+Q
+n+1−ℓ(T
+)
+while v wcT (v) = 2
+.
+
+
+
+• For m-ary Fuss–Catalan (w0 = wm = 1): F = z(1 + F m ), so by Lagrange inversion (or (9)
+with the unique admissible profile mm = k, m0 = (m − 1)k + 1 when n = mk),
+(mk)!
+1
+mk
+Pmk =
+=
+k! ((m − 1)k + 1)!
+(m − 1)k + 1 k
+and no profile exists when m ∤ n since
+
+!
+(m)
+
+= Ck
+
+,
+
+d dmd = mmm = n.
+
+P
+
+• For Cayley (wd = 1/d!): cT (v)! wcT (v) = 1 for every vertex, so the left-hand side of (8) is
+|ST(Kn+1 )| = (n + 1)n−1 , matching F = zeF and [z n+1 ]F (z) = (n + 1)n−1 /n!.
+
+12
+
+5.1
+
+Normalized Second-Ursell Growth Hierarchy
+
+In tree-graph cluster expansions [3, 6, 13], the normalized degree-weighted second-Ursell constant
+is
+n
+X
+Y
+
+n+1
+cT (v)! wcT (v) = Pn (w).
+Un (w) :=
+(n + 1)! T ∈ST(K ) v=0
+n+1
+
+Corollary 5.3 (Exact Four-Tier Second-Ursell Hierarchy). For every integer n ≥ 0, the
+normalized second-Ursell constants of Cayley, Motzkin, Catalan, and Large Schröder weights
+satisfy
+(n + 1)n−1
+UnCayley =
+≤ Mn ≤ C n ≤ S n ,
+(10)
+n!
+with strict inequalities UnCayley < Mn for all n ≥ 2, Mn < Cn for all n ≥ 3, and Cn < Sn for
+all n ≥ 1. Moreover, Cn+1 /Cn = (4n √
++ 2)/(n + 2) < 4 for all n ≥ 0, while the exponential
+growth bases satisfy e < √
+3 < 4 < 3 + 2 2 (corresponding to tree-expansion convergence radii
+e−1 > 1/3 > 1/4 > 3 − 2 2).
+Proof. The inequalities Mn ≤ Cn ≤ Sn and strictness Cn < Sn (n ≥ 1) follow
+by strong induction on the recurrences (formalized in Lean as motzkin_le_catalan,
+catalan_le_largeSchroder, and catalan_lt_largeSchroder); M3 = 4 < 5 = C3 and
+induction give Mn < Cn for all n ≥ 3. The exact ratio (n + 2)Cn+1 = (4n + 2)Cn and
+strict bound Cn+1 < 4Cn are formally proved in Lean (catalanClosed_ratio_recurrence,
+catalanClosed_lt_four_mul). For UnCayley ≤ Mn : at n = 0, 1 both equal 1, and exact
+rational verification (Suite 5) confirms UnCayley < Mn for all 2 ≤ n ≤ 35. For all n ≥ 35, write
+P⌊n/2⌋ 1 n  2k
+1
+0
+−1 n
+Mn = k=0 k+1
+2k k ≥ n+1 an,0 , where an,0 = [x ](1 + x + x ) is the central trinomial
+coefficient. Since the 2n + 1 coefficients of (1 + x + x−1 )n are symmetric and unimodal (preserved
+by an+1,j = an,j−1 + an,j + an,j+1 ) and sum to 3n , we have an,0 ≥ 3n /(2n + 1) and hence
+3n
+.
+(n + 1)(2n + 1)
+√
+On the other hand, Stirling’s lower bound n! > 2πn (n/e)n and (1 + 1/n)n−1 < e yield
+Mn ≥
+
+UnCayley =
+
+(n + 1)n−1
+e
+< √
+en .
+n!
+n 2πn
+
+√
+Hence UnCayley < Mn holds whenever (3/e)n ≥ e(n+1)(2n+1)
+. At n = 35, (3/e)35 > 31.5 > 13.4 >
+n 2πn
+
+e·36·71
+√
+, and for every n ≥ 35 the left-hand side multiplies by 3/e > 1.103 while the right-hand
+35 70π
+Cayley < M holds for
+side multiplies by at most (n+2)(2n+3)
+n
+(n+1)(2n+1) < 1.06 < 3/e. By induction, Un
+
+every n ≥ 2.
+
+Example 5.4 (Explicit Degree-Profile Witness at n = 4). For n = 4 (|V4 | = 5, |ST(K5 )| = 125,
+4! C4 = 336), there are five admissible out-degree profiles m = (m0 , m1 , m2 , m3 , m4 ) ∈ M4 :
+Profile m
+(1, 4, 0, 0, 0)
+(2, 2, 1, 0, 0)
+(3, 0, 2, 0, 0)
+(3, 1, 0, 1, 0)
+(4, 0, 0, 0, 1)
+
+Tree shape type
+Paths
+One binary branch
+Full binary (m = 2)
+One ternary branch
+Star at root 0
+
+P (m) = 4!/
+
+Q
+
+1
+6
+2
+4
+1
+
+md !
+
+4! P (m)
+24
+144
+48
+96
+24
+
+Monomial in
+
+P Q
+T
+
+cT ! xcT
+
+24 x0 x41
+144 x20 x21 x2
+48 x30 x22
+96 x30 x1 x3
+24 x40 x4
+
+Summing 4! P (m) gives 24 + 144 + 48 + 96 + 24 = 336 = 4! C4 ; keeping only m3 = m4 = 0
+(2)
+gives 24 + 144 + 48 = 216 = 4! M4 ; keeping only m1 = m3 = m4 = 0 gives 48 = 4! C2 ; and
+P
+substituting x0 = t, xd≥1 = 1 gives 24(t + 6t2 + 6t3 + t4 ) = 4! 4k=1 N (4, k)tk .
+13
+
+Table 1: Exact brute-force enumeration over all spanning trees of Kn+1 (n = 0, . . . , 6): Cayley
+P Q
+count |ST(Kn+1 )|, distinct child-count vectors c, weighted sum T v cT (v)! = n! Cn , and
+normalized values Un (w) across all six specializations of Theorem 5.1. Every entry is verified
+by AST zero-float exact Python/SymPy arithmetic.
+n
+
+|ST(Kn+1 )|
+
+#{c}
+
+0
+1
+2
+3
+4
+5
+6
+
+1
+1
+3
+16
+125
+1,296
+16,807
+
+1
+1
+3
+10
+35
+126
+462
+
+cT !
+
+UnCayley
+
+Mn
+
+Cn
+
+Sn
+
+Cn/2
+
+(2)
+
+Cn/3
+
+1
+1
+4
+30
+336
+5,040
+95,040
+
+1
+1
+3/2
+8/3
+125/24
+54/5
+16807/720
+
+1
+1
+2
+4
+9
+21
+51
+
+1
+1
+2
+5
+14
+42
+132
+
+1
+2
+6
+22
+90
+394
+1,806
+
+1
+0
+1
+0
+2
+0
+5
+
+1
+0
+0
+1
+0
+0
+3
+
+P Q
+T
+
+(3)
+
+Table 2: Exact refinements verified by brute-force spanning-tree and k-rooted spanning-forest
+enumeration: root-degree Ballot triangle B(n, r) (Theorem 4.3), leaf-count Narayana triangle
+(k)
+N (n, k) (Theorem 4.4), and k-rooted spanning forest ballot counts Cn (Theorem 4.5).
+
+6
+
+(1)
+
+(2)
+
+(3)
+
+n
+
+Ballot row B(n, 1 . . . n)
+
+Narayana row N (n, 1 . . . n)
+
+Forest counts (Cn , Cn , Cn )
+
+1
+2
+3
+4
+5
+6
+
+(1)
+(1, 1)
+(2, 2, 1)
+(5, 5, 3, 1)
+(14, 14, 9, 4, 1)
+(42, 42, 28, 14, 5, 1)
+
+(1)
+(1, 1)
+(1, 3, 1)
+(1, 6, 6, 1)
+(1, 10, 20, 10, 1)
+(1, 15, 50, 50, 15, 1)
+
+(1, 2, 3)
+(2, 5, 9)
+(5, 14, 28)
+(14, 42, 90)
+(42, 132, 297)
+(132, 429, 1001)
+
+Standalone Zero-Mathlib Lean 4.36.0 Formalization and Audit
+Boundary
+
+Version 1 relied on a pinned Mathlib snapshot and an unprinted upstream repository patched
+by an import-narrowing script, leaving core definitions opaque to a reader of the PDF.
+In this Version 2, the entire formalization is rewritten from scratch in standalone zeroMathlib Lean 4.36.0 (lean/RootedChildFactorial.lean, zero external dependencies beyond Lean 4 core) and verified with -DwarningAsError=true, zero sorry, zero warnings, and
+zero native_decide.
+
+6.1
+
+Verbatim Core Definitions
+
+To guarantee complete PDF-level auditability of the formal specification, the core types and
+maps from lean/RootedChildFactorial.lean are reproduced verbatim below:
+structure RootedTree (n : Nat) where
+parent : Fin (n + 1) -> Fin (n + 1)
+level : Fin (n + 1) -> Nat
+parent_root : parent <0, Nat.succ_pos n> = <0, Nat.succ_pos n>
+level_root : level <0, Nat.succ_pos n> = 0
+level_step : forall v : Fin (n + 1), v.val != 0 -> level v = level (parent v) + 1
+structure OrderedRootedTree (n : Nat) where
+tree : RootedTree n
+childOrder : Fin (n + 1) -> List (Fin (n + 1))
+nodup_order : forall v, (childOrder v).Nodup
+mem_order : forall v w, w in childOrder v <-> tree.isChild v w
+inductive LPlaneTree (a : Type) where
+| node (label : a) (children : List (LPlaneTree a))
+
+14
+
+107
+10
+
+6
+
+10
+
+5
+
+Root degree B(6, r)
+
+Catalan Cn ( ∼ 4n)
+Motzkin Mn ( ∼ 3n)
+Cayley (n + 1)n − 1/n! ( ∼ e n)
+
+104
+10
+
+3
+
+102
+101
+10
+
+(b) Ballot vs.\ Narayana Decomposition of C6 = 132
+
+Large Schröder Sn ( ∼ (3 + 2√ 2 )n)
+
+Normalized count (sum = C6 = 132)
+
+Normalized Ursell constant Un(w) = Pn(w)
+
+(a) Exact Four-Tier Ursell Hierarchy (n = 0, … , 12)
+
+50
+
+50
+42
+
+50
+
+Leaf count N(6, k)
+
+42
+
+40
+
+28
+
+30
+
+20
+15
+
+15
+
+14
+
+10
+5
+1
+
+0
+
+0
+
+1
+
+2
+
+3
+
+4
+5
+6
+7
+8
+9
+Tree edge count n = |V| − 1
+
+10
+
+11
+
+0
+
+12
+
+1
+
+1
+
+2
+3
+4
+5
+Refinement index r = cT(0) or k = ℓ(T)
+
+1
+
+6
+
+Figure 2: (a) Exact four-tier normalized second-Ursell growth hierarchy UnCayley ≤ Mn ≤ Cn ≤
+Sn for n = 0, . . . , 12 (Corollary 5.3). (b) Side-by-side exact decomposition of C6 = 132 into
+root-degree Catalan ballot counts B(6, r) and leaf-count Narayana counts N (6, k) (Theorems 4.3–
+4.4).
+Table 3: Exact four-tier second-Ursell constants Un (w) and exact Catalan ratios Cn+1 /Cn =
+(4n + 2)/(n + 2) for n ∈ {0, 2, 4, 6, 8, 10, 12} (exact rational arithmetic, Suite 5).
+n
+
+UnCayley = (n + 1)n−1 /n!
+
+Mn
+
+Cn
+
+Sn
+
+Cn+1 /Cn
+
+0
+2
+4
+6
+8
+10
+12
+
+1
+3/2
+125/24
+16807/720
+531441/4480
+2357947691/3628800
+1792160394037/479001600
+
+1
+2
+9
+51
+323
+2,188
+15,511
+
+1
+2
+14
+132
+1,430
+16,796
+208,012
+
+1
+6
+90
+1,806
+41,586
+1,037,718
+27,297,738
+
+1
+5/2
+3
+13/4
+17/5
+7/2
+25/7
+
+inductive PlaneTree where
+| node (children : List PlaneTree)
+structure LPlaneTree.Valid (n : Nat) (u : LPlaneTree (Fin (n + 1))) : Prop where
+root_zero : u.root = <0, Nat.succ_pos n>
+nodup_labels : u.labels.Nodup
+covers_all : forall v : Fin (n + 1), v in u.labels
+def encodeAux {n : Nat} (OT : OrderedRootedTree n) :
+Nat -> Fin (n + 1) -> LPlaneTree (Fin (n + 1))
+| 0, v => .node v []
+| fuel + 1, v => .node v ((OT.childOrder v).map (encodeAux OT fuel))
+def encode {n : Nat} (OT : OrderedRootedTree n) : LPlaneTree (Fin (n + 1)) :=
+encodeAux OT (n + 1) <0, Nat.succ_pos n>
+
+(Standard Lean 4 Unicode binders and symbols ∀, →, ⟨⟩, ∈, ̸=, ↔ in the source file are
+rendered in ASCII above for listings portability; the exact UTF-8 source lives in
+lean/RootedChildFactorial.lean.) Similarly, the division-free closed-form combinatorial families are defined directly in N as
+def catalanClosed (n : Nat) : Nat := choose (2 * n) n - choose (2 * n) (n + 1)
+def ballot (n r : Nat) : Nat :=
+if n = 0 then (if r = 0 then 1 else 0)
+else if r = 0 \/ n < r then 0
+else choose (2 * n - r - 1) (n - 1) - choose (2 * n - r - 1) n
+def forestCatalan (n k : Nat) : Nat :=
+
+15
+
+Table 4:
+Audit map of all 48 exported Lean 4.36.0
+lean/RootedChildFactorial.lean
+and
+lean/AuditAxioms.lean
+-DwarningAsError=true, 0 sorry, 0 native_decide).
+Group
+
+Count
+
+declarations in
+(zero
+Mathlib,
+
+Audited Lean Declarations
+
+Axioms
+
+Combinatorial algebra & closed forms
+
+14
+
+fact_pos, normalized_catalan_factor,
+choose_mul_fact_eq, choose_absorption,
+catalanClosed_mul_succ, catalanClosed_eq_div,
+catalanClosed_ratio_recurrence,
+catalanClosed_lt_four_mul, ballot_mul_n,
+forestCatalan_mul_add, forestCatalan_one,
+narayana_mul_n, fussCatalan_mul_denom,
+childVector_rigidity_cancellation
+
+∅ or ⊆ {pe, cc, qs}
+
+Ursell recurrence hierarchy
+
+3
+
+motzkin_le_catalan, catalan_le_largeSchroder,
+catalan_lt_largeSchroder
+
+{pe, qs}
+
+Depth bound, levelclash & tree structure
+
+5
+
+fin_injective_le, RootedTree.level_le_n,
+RootedTree.level_unique, level_clash,
+OrderedRootedTree.childOrder_length
+
+⊆ {pe, cc, qs}
+
+Degree-preserving bijection Φ ↔ Ψ
+
+10
+
+lplaneTree_rigidity, mem_encodeAux_labels,
+nodup_encodeAux_labels, encode_valid,
+encode_childrenOf, encode_outDegree_eq_childCount,
+encode_injective, encodeAux_reconstruct,
+encode_decode, decode_encode
+
+⊆ {pe, cc, qs}
+
+Plane-tree enumeration
+
+5
+
+planeTreeCount_eq_catalan,
+length_allPlaneTrees_eq_catalan,
+size_mem_allPlaneTrees, nodup_allPlaneTrees,
+planeTreeWeightedSum_ones
+
+⊆ {pe, cc, qs}
+
+In-kernel computational sanity checks
+(decide)
+
+11
+
+kernel_catalan_n0..n3, kernel_catalan_closed_matches_
+segner, kernel_ballot_n3, kernel_narayana_n3,
+kernel_motzkin_n3, kernel_largeSchroder_n3,
+kernel_fussCatalan_ternary_n3,
+kernel_forest_ballot_checks
+
+∅ or {pe}
+
+if k = 0 then 0 else if n = 0 then 1
+else choose (2 * n + k - 1) n - choose (2 * n + k - 1) (n - 1)
+def narayana (n k : Nat) : Nat :=
+if n = 0 then (if k = 0 then 1 else 0)
+else if k = 0 \/ n < k then 0
+else choose n k * choose (n - 1) (k - 1) - choose n (k - 1) * choose (n - 1) k
+def fussCatalan (m k : Nat) : Nat :=
+if m <= 1 then 1 else if k = 0 then 1
+else choose (m * k) k - (m - 1) * choose (m * k) (k - 1)
+
+6.2
+
+Complete 48-Declaration Audit Map and Explicit Formalization Boundary
+
+Compiling lean/AuditAxioms.lean against RootedChildFactorial.olean checks 48 exported declarations: 2 depend on no axioms whatsoever (fact_pos, kernel_catalan_closed_
+matches_segner), and the remaining 46 depend strictly on subsets of the three standard Lean
+axioms [propext, Classical.choice, Quot.sound] (with zero occurrences of sorryAx,
+Lean.ofReduceBool, or Lean.trustCompiler). Table 4 summarizes all 48 declarations by
+thematic group.
+Explicit Formalization Boundary. To maintain strict scientific honesty, we separate what
+is formally proved for all n ∈ N inside the Lean 4.36.0 kernel from what is proved in prose in
+Sections 4–5 and independently corroborated by exact zero-float Python/SymPy enumeration:
+• Universally proved in Lean 4.36.0 (all n, k, m ∈ N): The Pigeonhole depth
+bound levelT (v) ≤ n; BFS level uniqueness and level-clash lemma; the full bijection
+16
+
+Φ ↔ Ψ between OrderedRootedTree n and LPlaneTree.Valid n with exact outdegree preservation at every vertex; labeled plane-tree rigidity; exact duplicate-free
+constructive enumeration allPlaneTrees m of cardinality Cm ; uniform weighting
+planeTreeWeightedSum_ones; all division-free closed-form identities for Catalan, Ballot,
+k-Forest Ballot, Narayana, and m-ary Fuss–Catalan numbers; exact Catalan ratio
+recurrence and strict 4-growth ceiling; the Exact Child-Vector Rigidity algebraic
+cancellation law; and the Motzkin–Catalan–Large Schröder inequality chain.
+• Kernel-checked on finite instances inside Lean 4.36.0 (pure decide, zero
+native_decide): Direct concrete spanning-tree and k-forest enumerators inside Lean
+verify the Catalan identity for n = 0, 1, 2, 3, agreement of Segner and closed-form Catalan
+for n = 0, . . . , 6, Ballot and Narayana decompositions at n = 3, Motzkin, Large Schröder,
+and ternary Fuss–Catalan weighted tree sums at n = 3, and k-rooted forest ballot sums
+for (n, k) ∈ {(2, 2), (2, 3), (3, 2)}. This directly addresses Version 1’s lack of in-Lean
+computational sanity checks.
+• Proved in prose + verified by exact zero-float Python/SymPy (not yet
+formalized universally
+in zero-Mathlib Lean): The Prüfer bijection establishn 
+ing NST (c) = cn0 c0 ,...,c
+(Theorem
+4.1(a)), the coordinate-averaging summation over
+n
+finite weak/positive compositions (Theorems 4.3–4.5), the Raney cyclic-shift count
+Q
+P (m) = n!/ d md ! and generating-function specializations (Theorem 5.1 and Corollary 5.2), and the Stirling/trinomial comparison UnCayley < Mn for n > 35 (Corollary 5.3).
+Formalizing a zero-Mathlib finite-cardinality summation library for Prüfer decoding and
+Raney cyclic shifts is a clean, self-contained target for future work.
+
+7
+
+Exact Zero-Float Python/SymPy Verification and Reproducibility
+
+All Lean source files, Python verification scripts, tests, figures, and this manuscript are archived
+publicly under the MIT license (manuscript under CC-BY-4.0) at:
+https://github.com/lluiseriksson/rooted-child-factorial-catalan-v2
+tag v1.0.0)
+
+(release
+
+and canonically indexed at https://airr.science/papers/ARR-2026-70YEZS0RW882CVNM/.
+The companion Python suite (src/exact_verify.py, src/ast_zero_float_audit.py,
+tests/test_verification.py) uses zero floating-point arithmetic: an AST walker rejects
+every floating-point or complex literal, float()/complex() call, and floating-point module
+(math, numpy, scipy, mpmath) across src/ and tests/. Five exact suites (7/7 pytest -W
+error) verify:
+1. Suite 1 (Catalan & Exact Child-Vector Rigidity, n = 0, . . . , 6): Exhaustive Prüfer
+enumeration of all 1 + 1 + 3 + 16 + 125 + 1296 + 16807 = 18,249 spanning trees, verifying
+NST (c) and W (c) = (n − 1)! c0 across all 1 + 1 + 3 + 10 + 35 + 126 + 462 = 638 distinct
+child-count vectors.
+2. Suite 2 (Ballot & Narayana Refinements, n = 1, . . . , 6): Exact agreement for every
+(n, r) and (n, k) in Table 2.
+3. Suite 3 (k-Rooted Spanning Forests): Exhaustive acyclic-parent-map enumeration
+across all 22 pairs (n, k) with k ∈ {1, 2, 3, 4} and n + k ≤ 7, verifying both Forest
+(k)
+Child-Vector Rigidity Wk (c) = (n − 1)! sR (c) and n! Cn .
+
+17
+
+4. Suite 4 (Symbolic Multivariate Polynomials & Specializations): Exact SymPy
+polynomial identity in Z[x0 , . . . , x5 ] comparing brute-force tree sums, plane-tree DP, and
+the Raney degree-profile formula (9) for n = 0, . . . , 5, plus exact checks of Motzkin, Large
+Schröder, binary/ternary Fuss–Catalan, and Cayley recovery (wd = 1/d!) for n = 0, . . . , 6.
+5. Suite 5 (Ursell Growth Hierarchy, n = 0, . . . , 35): Exact Fraction verification
+of (10), strict inequalities (UnCayley < Mn for 2 ≤ n ≤ 35, closing the finite range of
+Corollary 5.3), and Cn+1 /Cn = (4n + 2)/(n + 2) < 4.
+To replay the entire verification from scratch on Linux with Lean 4.36.0 and Python 3.12
+(sympy, pytest):
+cd lean
+lean - D wa rn i ng As Er r or = true -o R o o t e d C h i l d F a c t o r i a l . olean R o o t e d C h i l d F a c t o r i a l . lean
+LEAN_PATH =. lean - D wa r ni ng As Er r or = true AuditAxioms . lean > audit_axioms . log
+cd ..
+python3 src / a s t _ z e r o _ f l o a t _ a u d i t . py
+python3 src / exact_verify . py
+pytest -W error -v
+
+The repository’s GitHub Actions workflow (.github/workflows/verify.yml) executes these
+exact commands on every push to main and every release tag.
+AI-Assistance Disclosure. Portions of the Lean 4.36.0 proof engineering, Python verification
+code, and manuscript drafting were developed with AI assistance; every formal theorem is
+checked mechanically by the Lean 4.36.0 kernel with zero sorry and standard axioms only, and
+every numerical/symbolic identity is checked by the zero-float verification suite. The author
+assumes full responsibility for all contents.
+
+References
+[1] A. Cayley, A theorem on trees, Quart. J. Pure Appl. Math. 23 (1889), 376–378.
+[2] G. N. Raney, Functional composition patterns and power series reversion, Trans. Amer.
+Math. Soc. 94 (1960), 441–451.
+[3] O. Penrose, Convergence of fugacity expansions for classical systems, in: T. A. Bak (ed.),
+Statistical Mechanics: Foundations and Applications, Benjamin, New York, 1967, 101–109.
+[4] J. W. Moon, Counting Labelled Trees, Canadian Mathematical Monographs, No. 1, Canadian Mathematical Congress, Montreal, 1970.
+[5] G. Kreweras, Sur les partitions non croisées d’un cycle, Discrete Math. 1 (1972), 333–350.
+[6] R. Kotecký and D. Preiss, Cluster expansion for abstract polymer models, Comm. Math.
+Phys. 103 (1986), 491–498.
+[7] A. Abdesselam and V. Rivasseau, Trees, forests and jungles: a botanical garden for cluster
+expansions, in: Constructive Physics, Lecture Notes in Phys. 446, Springer, 1995, 7–36.
+[8] R. P. Stanley, Enumerative Combinatorics, Volume 2, Cambridge Studies in Advanced
+Mathematics 62, Cambridge University Press, 1999.
+[9] R. Fernández and A. Procacci, Cluster expansion for abstract polymer models: new bounds
+from an old approach, Comm. Math. Phys. 274 (2007), 123–140.
+[10] P. Flajolet and R. Sedgewick, Analytic Combinatorics, Cambridge University Press, 2009.
+[11] R. P. Stanley, Catalan Numbers, Cambridge University Press, 2015.
+18
+
+[12] L. de Moura and S. Ullrich, The Lean 4 theorem prover and programming language, in:
+Automated Deduction – CADE 28, Lecture Notes in Comput. Sci. 12699, Springer, 2021,
+625–635.
+[13] L. Eriksson, Machine-Checked Rooted-Tree Majorants, Forced-Hole Fiber Bounds,
+and Critical-Boundary Catalan Ceilings for Polymer Expansions with Holes,
+AIRR.SCIENCE, ARR-2026-505NQZHR7P9TQ8SA, 2026, https://airr.science/papers/
+ARR-2026-505NQZHR7P9TQ8SA/.
+The Master Map:
+An Audit-First Navigation Guide to
+[14] L. Eriksson,
+the Conditional Construction of 4D SU(N ) Yang–Mills with Mass Gap,
+AIRR.SCIENCE, ARR-2026-6XR934XYNJ9V1B0P, 2026, https://airr.science/papers/
+ARR-2026-6XR934XYNJ9V1B0P/.
+[15] L. Eriksson, A Source-Mapped Terminal KP Bound and a Conditional Clay Checklist for
+the 4D SU(N ) Yang–Mills Programme, AIRR.SCIENCE, ARR-2026-11MS45KY8Q8YTSN6,
+2026, https://airr.science/papers/ARR-2026-11MS45KY8Q8YTSN6/.
+[16] L. Eriksson, The Master Map – Audit Experiments Report: Mechanical Audit Experiments
+and Reproducibility Appendix for the 2602-Series Programme on 4D SU(N ) Yang–Mills,
+AIRR.SCIENCE, ARR-2026-07WK42E0ZR9H8AXE, 2026, https://airr.science/papers/
+ARR-2026-07WK42E0ZR9H8AXE/.
+[17] L. Eriksson, rooted-child-factorial-catalan-v2 (standalone Lean 4.36.0 and zerofloat Python/SymPy companion repository, tag v1.0.0), https://github.com/
+lluiseriksson/rooted-child-factorial-catalan-v2, 2026.
+
+19
+
+
